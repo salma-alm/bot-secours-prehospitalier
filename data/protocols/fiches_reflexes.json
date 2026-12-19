@@ -2,162 +2,382 @@
   "protocols": [
     {
       "scenario_id": "arret_cardiaque",
-      "title": "Arrêt cardiaque suspecté",
+      "title": {
+        "fr": "Arrêt cardiaque suspecté",
+        "en": "Suspected cardiac arrest",
+        "ar": "اشتباه في توقف القلب",
+        "darija": "شكّ في توقف القلب"
+      },
       "priorite": "vitale_immediate",
       "champs_bilan": ["appel_lance", "conscience", "respiration", "dae_demande", "rcp_demarree"],
       "steps": [
         {
           "step_order": 1,
-          "instruction_short": "Appelez le 141 ou le 15 en haut-parleur et demandez un défibrillateur (DAE).",
-          "check_question": "L'appel aux secours est-il lancé en haut-parleur ?",
+          "instruction_short": {
+            "fr": "Appelez le 141 ou le 15 en haut-parleur et demandez un défibrillateur (DAE).",
+            "en": "Call 141 or 15 on speakerphone and ask someone to bring a defibrillator (AED).",
+            "ar": "اتصل بالرقم 141 أو 15 مع تشغيل مكبر الصوت واطلب إحضار جهاز إزالة الرجفان (DAE).",
+            "darija": "عيّط لـ 141 ولا 15 وخدم مكبّر الصوت (haut-parleur) وطلب يجيبو جهاز الصدمات (DAE)."
+          },
+          "check_question": {
+            "fr": "L'appel aux secours est-il lancé en haut-parleur ?",
+            "en": "Is the emergency call active on speakerphone?",
+            "ar": "هل تم الاتصال بالإسعاف وتشغيل مكبر الصوت؟",
+            "darija": "واش عيّطتي للإسعاف وخدمتي haut-parleur؟"
+          },
           "bilan_field": "appel_lance"
         },
         {
           "step_order": 2,
-          "instruction_short": "Secouez doucement les épaules et demandez fort : « Ça va ? Vous m'entendez ? ».",
-          "check_question": "La personne réagit-elle ou répond-elle ?",
+          "instruction_short": {
+            "fr": "Secouez doucement les épaules et demandez fort : « Ça va ? Vous m'entendez ? ».",
+            "en": "Gently shake the shoulders and ask loudly: 'Are you okay? Can you hear me?'.",
+            "ar": "هزّ كتفيه بلطف واسأله بصوت مرتفع: «هل أنت بخير؟ هل تسمعني؟».",
+            "darija": "حركو بشوية من كتافو وسولو بصوت عالي: «واش لاباس؟ واش كتسمعني؟»."
+          },
+          "check_question": {
+            "fr": "La personne réagit-elle ou répond-elle ?",
+            "en": "Does the person react or respond?",
+            "ar": "هل يستجيب الشخص أو يرد؟",
+            "darija": "واش الشخص كيتجاوب ولا كيجاوب؟"
+          },
           "bilan_field": "conscience"
         },
         {
           "step_order": 3,
-          "instruction_short": "Regardez si le ventre/la poitrine se soulève et écoutez la respiration pendant 10 secondes maximum.",
-          "check_question": "La personne respire-t-elle normalement ?",
+          "instruction_short": {
+            "fr": "Regardez si le ventre/la poitrine se soulève et écoutez la respiration pendant 10 secondes maximum.",
+            "en": "Watch if the chest or belly rises and listen for normal breathing for no more than 10 seconds.",
+            "ar": "راقب ارتفاع البطن أو الصدر واستمع للتنفس لمدة 10 ثوانٍ كحد أقصى.",
+            "darija": "شوف واش كرشو ولا صدرو كيطلع ويهبط وتصنّت للتنفس مدة 10 ثواني ماكسيموم."
+          },
+          "check_question": {
+            "fr": "La personne respire-t-elle normalement ?",
+            "en": "Is the person breathing normally?",
+            "ar": "هل يتنفس الشخص بشكل طبيعي؟",
+            "darija": "واش الشخص كيتنفس مزيان؟"
+          },
           "bilan_field": "respiration"
         },
         {
           "step_order": 4,
-          "instruction_short": "Allongez-la sur le dos sur un plan dur, placez vos mains au centre du thorax et commencez à appuyer fort et vite.",
-          "check_question": "Les compressions thoraciques ont-elles commencé ?",
+          "instruction_short": {
+            "fr": "Allongez-la sur le dos sur un plan dur, placez vos mains au centre du thorax et commencez à appuyer fort et vite.",
+            "en": "Lay them flat on their back on a firm surface, place your hands in the center of the chest, and push hard and fast.",
+            "ar": "مدده على ظهره فوق سطح صلب، ضع يديك في وسط الصدر وابدأ بالضغط بقوة وبسرعة.",
+            "darija": "مدّو على ظهرو فوق أرض قاصحة، حط يديك فوسط الصدر وبدا تضغط بالجهد وبزربة."
+          },
+          "check_question": {
+            "fr": "Les compressions thoraciques ont-elles commencé ?",
+            "en": "Have chest compressions started?",
+            "ar": "هل بدأت الضغطات الصدرية؟",
+            "darija": "واش بديتي الضغط على الصدر؟"
+          },
           "bilan_field": "rcp_demarree"
         }
       ]
     },
     {
       "scenario_id": "hemorragie_externe",
-      "title": "Hémorragie externe abondante",
+      "title": {
+        "fr": "Hémorragie externe abondante",
+        "en": "Severe external bleeding",
+        "ar": "نزيف خارجي حاد",
+        "darija": "نزيف خارجي كثير"
+      },
       "priorite": "vitale_immediate",
       "champs_bilan": ["appel_lance", "localisation_saignement", "compression_active", "saignement_controle"],
       "steps": [
         {
           "step_order": 1,
-          "instruction_short": "Appuyez fermement avec votre main (ou un linge propre) directement sur la plaie qui saigne.",
-          "check_question": "Exercez-vous une pression ferme et continue sur la plaie ?",
+          "instruction_short": {
+            "fr": "Appuyez fermement avec votre main (ou un linge propre) directement sur la plaie qui saigne.",
+            "en": "Press firmly with your hand (or a clean cloth) directly onto the bleeding wound.",
+            "ar": "اضغط بقوة بيدك (أو بقطعة قماش نظيفة) مباشرة على الجرح النازف.",
+            "darija": "ضغط مزيان بيدك (ولا بثوب نقي) نيشان فوق الجرحة اللي كتسيل بالدم."
+          },
+          "check_question": {
+            "fr": "Exercez-vous une pression ferme et continue sur la plaie ?",
+            "en": "Are you applying firm, continuous pressure on the wound?",
+            "ar": "هل تضغط بقوة وباستمرار على الجرح؟",
+            "darija": "واش نتا ضاغط مزيان وبلا ما تحبس على الجرحة؟"
+          },
           "bilan_field": "compression_active"
         },
         {
           "step_order": 2,
-          "instruction_short": "Passez en haut-parleur et appelez le 141 ou le 15 en précisant l'abondance du saignement.",
-          "check_question": "Les secours sont-ils alertés ?",
+          "instruction_short": {
+            "fr": "Passez en haut-parleur et appelez le 141 ou le 15 en précisant l'abondance du saignement.",
+            "en": "Switch to speakerphone and call 141 or 15, specifying how heavy the bleeding is.",
+            "ar": "شغّل مكبر الصوت واتصل بالرقم 141 أو 15 مع توضيح غزارة النزيف.",
+            "darija": "خدم haut-parleur وعيّط لـ 141 ولا 15 وقول ليهم باللي كاين نزيف كثير."
+          },
+          "check_question": {
+            "fr": "Les secours sont-ils alertés ?",
+            "en": "Have emergency services been alerted?",
+            "ar": "هل تم إبلاغ الإسعاف؟",
+            "darija": "واش علمتي الإسعاف؟"
+          },
           "bilan_field": "appel_lance"
         },
         {
           "step_order": 3,
-          "instruction_short": "Maintenez la pression sans retirer le linge même s'il est imbibé de sang ; ajoutez un autre tissu par-dessus si besoin.",
-          "check_question": "Le saignement diminue-t-il ou reste-t-il abondant ?",
+          "instruction_short": {
+            "fr": "Maintenez la pression sans retirer le linge même s'il est imbibé de sang ; ajoutez un autre tissu par-dessus si besoin.",
+            "en": "Keep pressing without removing the cloth even if soaked with blood; add another cloth on top if needed.",
+            "ar": "حافظ على الضغط دون إزالة القماش حتى لو تشبّع بالدم؛ أضف قطعة قماش أخرى فوقه إذا لزم الأمر.",
+            "darija": "بقى ضاغط بلا ما تحيّد الثوب واخا يعمر بالدم؛ زيد ثوب آخر فوقو إلا احتاجيتي."
+          },
+          "check_question": {
+            "fr": "Le saignement diminue-t-il ou reste-t-il abondant ?",
+            "en": "Is the bleeding slowing down or still heavy?",
+            "ar": "هل يخف النزيف أم لا يزال غزيراً؟",
+            "darija": "واش الدم بدا كينقص ولا باقي كيسيل بزاف؟"
+          },
           "bilan_field": "saignement_controle"
         }
       ]
     },
     {
       "scenario_id": "etouffement_obstruction",
-      "title": "Obstruction des voies aériennes (étouffement)",
+      "title": {
+        "fr": "Obstruction des voies aériennes (étouffement)",
+        "en": "Airway obstruction (choking)",
+        "ar": "انسداد مجرى الهواء (اختناق)",
+        "darija": "اختناق (حصلت ليه شي حاجة فالحلق)"
+      },
       "priorite": "vitale_immediate",
       "champs_bilan": ["peut_parler_ou_tousser", "claques_dos_effectuees", "compressions_effectuees", "objet_expulse"],
       "steps": [
         {
           "step_order": 1,
-          "instruction_short": "Demandez à la personne si elle peut parler, crier ou tousser efficacement.",
-          "check_question": "Peut-elle parler ou tousser franchement ?",
+          "instruction_short": {
+            "fr": "Demandez à la personne si elle peut parler, crier ou tousser efficacement.",
+            "en": "Ask the person if they can speak, shout, or cough effectively.",
+            "ar": "اسأل الشخص عما إذا كان يستطيع الكلام أو الصراخ أو السعال بفعالية.",
+            "darija": "سول الشخص واش يقدر يهضر، يغوت ولا يكحب مزيان."
+          },
+          "check_question": {
+            "fr": "Peut-elle parler ou tousser franchement ?",
+            "en": "Can they speak or cough forcefully?",
+            "ar": "هل يستطيع الكلام أو السعال بوضوح؟",
+            "darija": "واش كيقدر يهضر ولا يكحب مزيان؟"
+          },
           "bilan_field": "peut_parler_ou_tousser"
         },
         {
           "step_order": 2,
-          "instruction_short": "Penchez-la en avant et donnez jusqu'à 5 claques fermes dans le dos, entre les omoplates, avec le talon de la main.",
-          "check_question": "L'obstruction a-t-elle été levée après les claques dans le dos ?",
+          "instruction_short": {
+            "fr": "Penchez-la en avant et donnez jusqu'à 5 claques fermes dans le dos, entre les omoplates, avec le talon de la main.",
+            "en": "Lean them forward and give up to 5 firm back blows between the shoulder blades using the heel of your hand.",
+            "ar": "أمله إلى الأمام ووجّه له ما يصل إلى 5 ضربات قوية على الظهر بين لوحي الكتف بكعب اليد.",
+            "darija": "ميّلو للقدام وعطيه حتى لـ 5 ضربات قاصحين فالظهر بين الكتاف بكف يدك."
+          },
+          "check_question": {
+            "fr": "L'obstruction a-t-elle été levée après les claques dans le dos ?",
+            "en": "Was the obstruction cleared after the back blows?",
+            "ar": "هل زال الانسداد بعد الضربات على الظهر؟",
+            "darija": "واش خرجات ديك الحاجة من بعد الضربات فالظهر؟"
+          },
           "bilan_field": "objet_expulse"
         },
         {
           "step_order": 3,
-          "instruction_short": "Si rien ne sort, placez-vous derrière elle et effectuez des compressions abdominales (ou thoraciques si grossesse/obésité).",
-          "check_question": "Avez-vous réalisé les compressions et la personne respire-t-elle mieux ?",
+          "instruction_short": {
+            "fr": "Si rien ne sort, placez-vous derrière elle et effectuez des compressions abdominales (ou thoraciques si grossesse/obésité).",
+            "en": "If nothing comes out, stand behind them and perform abdominal thrusts (or chest thrusts if pregnant or obese).",
+            "ar": "إذا لم يخرج شيء، قف خلفه وقم بضغطات بطنية (أو صدرية في حالة الحمل أو السمنة).",
+            "darija": "إلا ما خرج والو، وقف موراه ودير ضغطات فالكرش (ولا فالصدر إلا كانت مرا حاملة ولا شخص سمين)."
+          },
+          "check_question": {
+            "fr": "Avez-vous réalisé les compressions et la personne respire-t-elle mieux ?",
+            "en": "Have you performed the thrusts and is the person breathing better?",
+            "ar": "هل قمت بالضغطات وهل يتنفس الشخص بشكل أفضل؟",
+            "darija": "واش درتي الضغطات والشخص ولا كيتنفس حسن؟"
+          },
           "bilan_field": "compressions_effectuees"
         }
       ]
     },
     {
       "scenario_id": "inconscience_pls",
-      "title": "Perte de connaissance avec respiration",
+      "title": {
+        "fr": "Perte de connaissance avec respiration",
+        "en": "Unconsciousness with normal breathing",
+        "ar": "فقدان الوعي مع وجود تنفس",
+        "darija": "فقدان الوعي ولكن كيتنفس"
+      },
       "priorite": "vitale_ou_grave",
       "champs_bilan": ["conscience", "respiration", "pls_realisee", "appel_lance"],
       "steps": [
         {
           "step_order": 1,
-          "instruction_short": "Vérifiez si la personne réagit à la voix et à une stimulation simple, puis observez sa respiration.",
-          "check_question": "Est-elle toujours inconsciente mais respire-t-elle bien ?",
+          "instruction_short": {
+            "fr": "Vérifiez si la personne réagit à la voix et à une stimulation simple, puis observez sa respiration.",
+            "en": "Check if the person responds to your voice and gentle touch, then observe their breathing.",
+            "ar": "تحقق مما إذا كان الشخص يستجيب للصوت واللمس الخفيف، ثم راقب تنفسه.",
+            "darija": "تأكد واش الشخص كيتجاوب مع الصوت والحركة الخفيفة، ومن بعد راقب التنفس ديالو."
+          },
+          "check_question": {
+            "fr": "Est-elle toujours inconsciente mais respire-t-elle bien ?",
+            "en": "Are they still unconscious while breathing normally?",
+            "ar": "هل لا يزال فاقداً للوعي لكنه يتنفس بشكل جيد؟",
+            "darija": "واش باقي فاقد الوعي ولكن كيتنفس مزيان؟"
+          },
           "bilan_field": "respiration"
         },
         {
           "step_order": 2,
-          "instruction_short": "Tournez-la délicatement sur le côté en position latérale de sécurité (PLS) tout en maintenant la tête alignée.",
-          "check_question": "La position latérale de sécurité est-elle en place ?",
+          "instruction_short": {
+            "fr": "Tournez-la délicatement sur le côté en position latérale de sécurité (PLS) tout en maintenant la tête alignée.",
+            "en": "Gently roll them onto their side into the recovery position while keeping the head aligned.",
+            "ar": "اقلبه بلطف على جانبه في وضعية الإفاقة الجانبية (PLS) مع الحفاظ على استقامة الرأس.",
+            "darija": "قلبو بشوية على جنبو فوضعية الأمان (PLS) وحافظ على راسو مقاد."
+          },
+          "check_question": {
+            "fr": "La position latérale de sécurité est-elle en place ?",
+            "en": "Is the person placed in the recovery position?",
+            "ar": "هل تم وضع الشخص في وضعية الإفاقة الجانبية؟",
+            "darija": "واش حطيتيه على جنبو فوضعية الأمان؟"
+          },
           "bilan_field": "pls_realisee"
         },
         {
           "step_order": 3,
-          "instruction_short": "Appelez le 141 ou le 15 en haut-parleur et surveillez la respiration jusqu'à l'arrivée des secours.",
-          "check_question": "L'appel est-il passé et la respiration reste-t-elle visible ?",
+          "instruction_short": {
+            "fr": "Appelez le 141 ou le 15 en haut-parleur et surveillez la respiration jusqu'à l'arrivée des secours.",
+            "en": "Call 141 or 15 on speakerphone and monitor breathing until emergency services arrive.",
+            "ar": "اتصل بالرقم 141 أو 15 مع تشغيل مكبر الصوت وراقب التنفس حتى وصول الإسعاف.",
+            "darija": "عيّط لـ 141 ولا 15 وخدم haut-parleur وبقى مراقب التنفس حتى يوصل الإسعاف."
+          },
+          "check_question": {
+            "fr": "L'appel est-il passé et la respiration reste-t-elle visible ?",
+            "en": "Has the call been made and is breathing still visible?",
+            "ar": "هل تم الاتصال وهل لا يزال التنفس ملحوظاً؟",
+            "darija": "واش دوزتي المكالمة وباقي كيبان ليك كيتنفس؟"
+          },
           "bilan_field": "appel_lance"
         }
       ]
     },
     {
       "scenario_id": "brulure_grave",
-      "title": "Brûlure grave (thermique ou chimique)",
+      "title": {
+        "fr": "Brûlure grave (thermique ou chimique)",
+        "en": "Severe burn (thermal or chemical)",
+        "ar": "حرق خطير (حراري أو كيميائي)",
+        "darija": "حرقة خطيرة (بالعافية ولا بمادة كيميائية)"
+      },
       "priorite": "grave_a_surveiller",
       "champs_bilan": ["agent_brulure", "refroidissement_eau", "appel_lance", "vetements_retires"],
       "steps": [
         {
           "step_order": 1,
-          "instruction_short": "Éloignez le danger (coupez le courant/gaz si besoin) et arrosez la brûlure à l'eau tempérée (pas glacée) sans coller de vêtement.",
-          "check_question": "Le refroidissement à l'eau tempérée a-t-il commencé ?",
+          "instruction_short": {
+            "fr": "Éloignez le danger (coupez le courant/gaz si besoin) et arrosez la brûlure à l'eau tempérée (pas glacée) sans coller de vêtement.",
+            "en": "Remove the danger (shut off power/gas if needed) and cool the burn with lukewarm (not icy) running water.",
+            "ar": "أبعد مصدر الخطر (اقطع الكهرباء أو الغاز عند الحاجة) وبرد الحرق بماء فاتر (غير مثلج) دون نزع الملابس الملتصقة.",
+            "darija": "بعّد الخطر (قطع الضو ولا البوطة إلا لزم) وبرد البلاصة المحروقة بالماء دافي شوية (ماشي مثلج) وبلا ما تحيد الحوايج اللاصقين."
+          },
+          "check_question": {
+            "fr": "Le refroidissement à l'eau tempérée a-t-il commencé ?",
+            "en": "Has cooling with lukewarm water started?",
+            "ar": "هل بدأ التبريد بالماء الفاتر؟",
+            "darija": "واش بديتي كتبرد الحرقة بالماء؟"
+          },
           "bilan_field": "refroidissement_eau"
         },
         {
           "step_order": 2,
-          "instruction_short": "Appelez le 141 ou le 15 en précisant l'origine de la brûlure (feu, eau chaude, produit chimique, électricité).",
-          "check_question": "Les secours sont-ils informés de la cause et de la zone touchée ?",
+          "instruction_short": {
+            "fr": "Appelez le 141 ou le 15 en précisant l'origine de la brûlure (feu, eau chaude, produit chimique, électricité).",
+            "en": "Call 141 or 15 and specify the cause of the burn (fire, hot water, chemical, electricity).",
+            "ar": "اتصل بالرقم 141 أو 15 مع تحديد سبب الحرق (نار، ماء ساخن، مادة كيميائية، كهرباء).",
+            "darija": "عيّط لـ 141 ولا 15 وقول ليهم شنو سبب الحرقة (عافية، ماء طايب، برودوي، ولا ضو)."
+          },
+          "check_question": {
+            "fr": "Les secours sont-ils informés de la cause et de la zone touchée ?",
+            "en": "Have emergency services been informed of the cause and affected area?",
+            "ar": "هل تم إبلاغ الإسعاف بسبب الحرق والمنطقة المصابة؟",
+            "darija": "واش علمتي الإسعاف بالسبب والبلاصة اللي تحرقات؟"
+          },
           "bilan_field": "appel_lance"
         },
         {
           "step_order": 3,
-          "instruction_short": "Ne percez aucune cloque, n'appliquez ni corps gras ni coton, et maintenez la personne au chaud hors de la zone brûlée.",
-          "check_question": "La zone brûlée est-elle protégée sans produit ni vêtement collé ?",
+          "instruction_short": {
+            "fr": "Ne percez aucune cloque, n'appliquez ni corps gras ni coton, et maintenez la personne au chaud hors de la zone brûlée.",
+            "en": "Do not pop any blisters, do not apply grease or cotton, and keep the person warm away from the burned area.",
+            "ar": "لا تثقب الفقاعات، ولا تضع أي مواد دهنية أو قطن، وحافظ على دفء المصاب بعيداً عن منطقة الحرق.",
+            "darija": "ما تثقبش النبّالات، ما دير لا زيت لا زبدة لا قطن، وغطي الشخص باش ما يبردش بعيد على البلاصة المحروقة."
+          },
+          "check_question": {
+            "fr": "La zone brûlée est-elle protégée sans produit ni vêtement collé ?",
+            "en": "Is the burned area protected without creams or stuck clothing?",
+            "ar": "هل المنطقة المحروقة محمية دون وضع أي منتج أو ملابس ملتصقة؟",
+            "darija": "واش البلاصة المحروقة محمية بلا ما تدهنها بوالو؟"
+          },
           "bilan_field": "vetements_retires"
         }
       ]
     },
     {
       "scenario_id": "malaise_douleur_thoracique",
-      "title": "Malaise ou douleur thoracique",
+      "title": {
+        "fr": "Malaise ou douleur thoracique",
+        "en": "Sudden illness or chest pain",
+        "ar": "وعكة صحية أو ألم في الصدر",
+        "darija": "سخفة ولا حريق فالصدر"
+      },
       "priorite": "grave_a_surveiller",
       "champs_bilan": ["conscience", "douleur_thoracique", "position_repos", "appel_lance"],
       "steps": [
         {
           "step_order": 1,
-          "instruction_short": "Installez la personne immédiatement dans la position où elle se sent le moins gênée (souvent demi-assise) et desserrez ce qui gêne.",
-          "check_question": "La personne est-elle installée au repos sans effort à fournir ?",
+          "instruction_short": {
+            "fr": "Installez la personne immédiatement dans la position où elle se sent le moins gênée (souvent demi-assise) et desserrez ce qui gêne.",
+            "en": "Place the person immediately in the most comfortable position (often half-sitting) and loosen tight clothing.",
+            "ar": "أجلس الشخص فوراً في الوضعية التي تريحه أكثر (غالباً نصف جالس) وفكّ الملابس الضيقة.",
+            "darija": "جلس الشخص دابا فالوضعية اللي كيرتاح فيها (غالبا نص جلسة) ورخف ليه الحوايج المزيرين."
+          },
+          "check_question": {
+            "fr": "La personne est-elle installée au repos sans effort à fournir ?",
+            "en": "Is the person resting comfortably without exerting effort?",
+            "ar": "هل الشخص في وضعية راحة دون بذل أي مجهود؟",
+            "darija": "واش الشخص مرتاح ومريح بلا ما يدير حتى مجهود؟"
+          },
           "bilan_field": "position_repos"
         },
         {
           "step_order": 2,
-          "instruction_short": "Appelez le 141 ou le 15 en haut-parleur et décrivez la douleur (poitrine, bras, mâchoire, essoufflement, sueurs).",
-          "check_question": "L'appel médical est-il en cours avec la description des symptômes ?",
+          "instruction_short": {
+            "fr": "Appelez le 141 ou le 15 en haut-parleur et décrivez la douleur (poitrine, bras, mâchoire, essoufflement, sueurs).",
+            "en": "Call 141 or 15 on speakerphone and describe the pain (chest, arm, jaw, shortness of breath, sweating).",
+            "ar": "اتصل بالرقم 141 أو 15 مع تشغيل مكبر الصوت وصف الألم (الصدر، الذراع، الفك، ضيق التنفس، التعرق).",
+            "darija": "عيّط لـ 141 ولا 15 وخدم haut-parleur ووصف ليهم الحريق (الصدر، اليد، الفك، ضيق التنفس، العرق)."
+          },
+          "check_question": {
+            "fr": "L'appel médical est-il en cours avec la description des symptômes ?",
+            "en": "Is the medical call underway with symptom details provided?",
+            "ar": "هل المكالمة الطبية جارية مع وصف الأعراض؟",
+            "darija": "واش كتهضر مع الطبيب ووصفتي ليه الأعراض؟"
+          },
           "bilan_field": "appel_lance"
         },
         {
           "step_order": 3,
-          "instruction_short": "Gardez la personne calme, ne lui donnez rien à boire ou manger sans avis médical, et surveillez sa conscience et sa respiration.",
-          "check_question": "Reste-t-elle consciente et alerte pendant l'attente des secours ?",
+          "instruction_short": {
+            "fr": "Gardez la personne calme, ne lui donnez rien à boire ou manger sans avis médical, et surveillez sa conscience et sa respiration.",
+            "en": "Keep the person calm, do not give food or drink without medical advice, and monitor consciousness and breathing.",
+            "ar": "حافظ على هدوء الشخص، لا تعطه أي طعام أو شراب دون استشارة طبية، وراقب وعيه وتنفسه.",
+            "darija": "خلي الشخص مهدّن، ما تعطيه لا ما ياكل لا ما يشرب بلا إذن الطبيب، وبقى مراقب الوعي والتنفس ديالو."
+          },
+          "check_question": {
+            "fr": "Reste-t-elle consciente et alerte pendant l'attente des secours ?",
+            "en": "Do they remain conscious and alert while waiting for emergency services?",
+            "ar": "هل لا يزال واعياً ومنتبهاً أثناء انتظار الإسعاف؟",
+            "darija": "واش باقي فايق وواعي بين ما وصل الإسعاف؟"
+          },
           "bilan_field": "conscience"
         }
       ]

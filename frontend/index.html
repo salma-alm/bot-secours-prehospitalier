@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secours Pré-Hospitalier — Assistance Urgence</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#dc2626" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --amber: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .emergency-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--red-dark);
+      border-bottom: 2px solid #f87171;
+      padding: 10px 14px;
+    }
+    .emergency-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .btn-call {
+      display: block;
+      text-align: center;
+      background: #ffffff;
+      color: var(--red-dark);
+      font-weight: 800;
+      text-decoration: none;
+      padding: 10px 6px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .speaker-tip {
+      text-align: center;
+      font-size: 0.85rem;
+      margin-top: 6px;
+      color: #fee2e2;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 10px 0; }
+    h1 { font-size: 1.25rem; }
+    h2 { font-size: 1.05rem; color: #e2e8f0; }
+    .gps-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.95rem;
+    }
+    .badge {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .step-box {
+      border-left: 5px solid var(--blue);
+      padding-left: 14px;
+    }
+    .step-badge {
+      display: inline-block;
+      background: var(--blue);
+      color: white;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .instruction {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+    .question {
+      font-size: 1.05rem;
+      color: #93c5fd;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .notice {
+      background: rgba(217, 119, 6, 0.2);
+      border: 1px solid var(--amber);
+      color: #fde68a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: white;
+    }
+    .btn-yes { background: var(--green); flex: 1; }
+    .btn-no { background: var(--red); flex: 1; }
+    .btn-repeat { background: #475569; }
+    .btn-send { background: var(--blue); }
+    .btn-reset { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; padding: 8px 12px; }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .bilan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .bilan-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .bilan-key { font-size: 0.8rem; color: var(--muted); }
+    .bilan-val { font-weight: 700; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Bandeau d'urgence permanent -->
+  <header class="emergency-bar">
+    <div class="emergency-buttons">
+      <a class="btn-call" href="tel:141">📞 141 SAMU</a>
+      <a class="btn-call" href="tel:15">🚒 15 Pompiers</a>
+      <a class="btn-call" href="tel:112">🆘 112 Mobile</a>
+    </div>
+    <div class="speaker-tip">Passez l'appel en HAUT-PARLEUR tout en suivant les étapes ci-dessous.</div>
+  </header>
+
+  <main class="container">
+
+    <!-- Géolocalisation GPS + Repère -->
+    <section class="card">
+      <div class="gps-row">
+        <h2>📍 Localisation à dicter au régulateur</h2>
+        <span id="gps-status" class="badge">Recherche GPS...</span>
+      </div>
+      <div style="margin-top: 10px;">
+        <input id="landmark-input" type="text" placeholder="Repère visuel proche (ex: devant la gare, café, pharmacie...)" />
+      </div>
+    </section>
+
+    <!-- Guidage étape par étape -->
+    <section class="card step-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span id="step-badge" class="step-badge">Prêt — Décrivez l'urgence</span>
+        <button class="btn-reset" onclick="resetSession()">Nouvelle urgence</button>
+      </div>
+
+      <div id="guardrail-box" class="notice" style="display:none;"></div>
+
+      <div id="instruction-text" class="instruction">
+        Décrivez brièvement la situation (FR, EN, العربية ou Darija / Arabizi).
+      </div>
+      <div id="question-text" class="question"></div>
+
+      <div id="quick-buttons" class="quick-actions" style="display:none;">
+        <button class="btn-yes" onclick="sendMessage('oui')">✅ Oui</button>
+        <button class="btn-no" onclick="sendMessage('non')">❌ Non</button>
+        <button class="btn-repeat" onclick="sendMessage('repeter')">🔁 Répéter</button>
+      </div>
+
+      <form class="input-row" onsubmit="handleFormSubmit(event)">
+        <input id="msg-input" type="text" placeholder="Écrivez ici (ex: kayn dem bezaf, il s'étouffe...)" required />
+        <button id="send-btn" class="btn-send" type="submit">Envoyer</button>
+      </form>
+    </section>
+
+    <!-- Bilan Secouriste en direct -->
+    <section class="card">
+      <h2>📋 Bilan Secouriste (à lire au médecin du 141)</h2>
+      <div id="bilan-container" class="bilan-grid">
+        <div class="bilan-item">
+          <div class="bilan-key">Statut</div>
+          <div class="bilan-val">En attente du premier message</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    let sessionId = null;
+    let gpsCoords = { latitude: null, longitude: null, accuracy_m: null, landmark: "" };
+
+    // Enregistrement du Service Worker PWA
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    // Récupération automatique GPS
+    function initGPS() {
+      const statusEl = document.getElementById("gps-status");
+      if (!("geolocation" in navigator)) {
+        statusEl.textContent = "GPS non disponible — indiquez un repère";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          gpsCoords.latitude = Number(pos.coords.latitude.toFixed(6));
+          gpsCoords.longitude = Number(pos.coords.longitude.toFixed(6));
+          gpsCoords.accuracy_m = Math.round(pos.coords.accuracy);
+          statusEl.textContent = `${gpsCoords.latitude}, ${gpsCoords.longitude} (±${gpsCoords.accuracy_m}m)`;
+        },
+        () => {
+          statusEl.textContent = "GPS refusé — saisissez un repère ci-dessous";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function renderBilan(bilan) {
+      const container = document.getElementById("bilan-container");
+      const entries = Object.entries(bilan || {});
+      const landmark = document.getElementById("landmark-input").value.trim();
+
+      let html = "";
+      if (gpsCoords.latitude && gpsCoords.longitude) {
+        html += `<div class="bilan-item"><div class="bilan-key">GPS</div><div class="bilan-val">${gpsCoords.latitude}, ${gpsCoords.longitude}</div></div>`;
+      }
+      if (landmark) {
+        html += `<div class="bilan-item"><div class="bilan-key">Repère</div><div class="bilan-val">${landmark}</div></div>`;
+      }
+
+      if (entries.length === 0 && !html) {
+        container.innerHTML = `<div class="bilan-item"><div class="bilan-key">Statut</div><div class="bilan-val">En attente d'informations</div></div>`;
+        return;
+      }
+
+      for (const [k, v] of entries) {
+        html += `<div class="bilan-item"><div class="bilan-key">${k}</div><div class="bilan-val">${v}</div></div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    async function sendMessage(text) {
+      const sendBtn = document.getElementById("send-btn");
+      const inputEl = document.getElementById("msg-input");
+      const landmark = document.getElementById("landmark-input").value.trim();
+      gpsCoords.landmark = landmark || null;
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "...";
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: sessionId,
+            message: text,
+            language: "fr",
+            gps: gpsCoords
+          })
+        });
+        const data = await res.json();
+        sessionId = data.session_id;
+
+        // Mise à jour badge étape
+        const stepBadge = document.getElementById("step-badge");
+        if (data.scenario_title) {
+          stepBadge.textContent = data.is_completed
+            ? `${data.scenario_title} — Séquence terminée`
+            : `${data.scenario_title} — Étape ${data.current_step}`;
+        }
+
+        // Guardrail notice
+        const noticeBox = document.getElementById("guardrail-box");
+        if (data.guardrail_notice) {
+          noticeBox.style.display = "block";
+          noticeBox.textContent = data.guardrail_notice;
+        } else {
+          noticeBox.style.display = "none";
+        }
+
+        // Consigne et question (support RTL automatique si arabe/darija)
+        const instrEl = document.getElementById("instruction-text");
+        const questEl = document.getElementById("question-text");
+        instrEl.textContent = data.instruction_short || "";
+        questEl.textContent = data.check_question || "";
+
+        const isArabic = /[\u0600-\u06FF]/.test(data.instruction_short || "");
+        instrEl.dir = isArabic ? "rtl" : "ltr";
+        questEl.dir = isArabic ? "rtl" : "ltr";
+
+        // Afficher boutons rapides dès qu'un scénario est actif
+        document.getElementById("quick-buttons").style.display = data.scenario_id ? "flex" : "none";
+
+        renderBilan(data.bilan);
+        inputEl.value = "";
+      } catch (err) {
+        alert("Erreur de communication avec l'API de secours.");
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Envoyer";
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const val = document.getElementById("msg-input").value.trim();
+      if (val) sendMessage(val);
+    }
+
+    function resetSession() {
+      sessionId = null;
+      document.getElementById("step-badge").textContent = "Prêt — Décrivez l'urgence";
+      document.getElementById("instruction-text").textContent = "Décrivez brièvement la situation (FR, EN, العربية ou Darija / Arabizi).";
+      document.getElementById("instruction-text").dir = "ltr";
+      document.getElementById("question-text").textContent = "";
+      document.getElementById("guardrail-box").style.display = "none";
+      document.getElementById("quick-buttons").style.display = "none";
+      renderBilan({});
+    }
+
+    initGPS();
+  </script>
+</body>
+</html>
