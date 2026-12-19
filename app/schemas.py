@@ -12,7 +12,16 @@ ScenarioId = Literal[
 ]
 
 DetectedLanguage = Literal["fr", "en", "ar", "darija", "darija_latin"]
-UserReplyKind = Literal["oui", "non", "suivant", "repeter", "question_hors_protocole", "autre"]
+# Ajouter "changer_scenario" pour permettre la correction de la classification du scénario si nécessaire
+UserReplyKind = Literal[
+    "oui",
+    "non",
+    "suivant",
+    "repeter",
+    "question_hors_protocole",
+    "changer_scenario",
+    "autre",
+]
 
 
 class ScenarioClassification(BaseModel):
@@ -61,3 +70,4 @@ class SessionState(TypedDict):
     guardrail_notice: str | None
     is_completed: bool
     emergency: dict[str, Any]
+    needs_reclassify: bool # pour indiquer si le scénario doit être reclassifié après un changement de scénario

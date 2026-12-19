@@ -7,6 +7,8 @@ import httpx
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
+# Configuration & chemin du JSON
+
 OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama:11434")
 QDRANT_URL = os.getenv("QDRANT_URL", "http://qdrant:6333")
 EMBED_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
@@ -14,7 +16,7 @@ COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "fiches_reflexes")
 
 default_path = Path("/code/data/protocols/fiches_reflexes.json")
 if not default_path.exists():
-    default_path = Path(__file__).resolve().parent.parent / "data" / "protocols" / "fiches_reflexes.json"
+    default_path = Path(__file__).resolve().parent.parent.parent / "data" / "protocols" / "fiches_reflexes.json"
 PROTOCOLS_PATH = Path(os.getenv("PROTOCOLS_PATH", str(default_path)))
 
 

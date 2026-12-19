@@ -123,14 +123,20 @@ Réponds UNIQUEMENT avec un JSON valide :
             "is_completed": False,
         }
 
+        # Conserve les données déjà collectées (ex. previous_scenarios, gps, etc.)
+    merged_bilan = dict(state.get("bilan") or {})
+    merged_bilan["scenario_id"] = parsed.scenario_id
+
     return {
         "language": display_lang,
         "scenario_id": parsed.scenario_id,
         "current_step": 1,
-        "bilan": {"scenario_id": parsed.scenario_id},
+        "bilan": merged_bilan,
         "guardrail_notice": None,
         "is_completed": False,
+        "needs_reclassify": False,
     }
+
 
 
 def classify_reply_and_advance_node(state: SessionState) -> dict[str, Any]:
@@ -164,6 +170,30 @@ Réponds UNIQUEMENT avec un JSON valide :
 
     display_lang = _normalize_display_lang(parsed.detected_language)
 
+        # Si l'utilisateur conteste le cas en cours ("non c'est pas une brûlure, c'est son cœur"),
+    # on garde bilan/gps/session_id et on archive l'ancien scénario avant de reclassifier.
+    if parsed.reply_kind == "changer_scenario":
+        previous_scenarios = list(bilan.get("previous_scenarios") or [])
+        if state.get("scenario_id"):
+            previous_scenarios.append(
+                {
+                    "scenario_id": state["scenario_id"],
+                    "stopped_at_step": current_step,
+                }
+            )
+        bilan["previous_scenarios"] = previous_scenarios
+        return {
+            "language": display_lang,
+            "scenario_id": None,          # seul le protocole actif est libéré pour reclassification
+            "scenario_title": None,
+            "current_step": 1,
+            "current_bilan_field": None,
+            "bilan": bilan,               # mémoire conservée
+            "guardrail_notice": None,
+            "is_completed": False,
+            "needs_reclassify": True,
+        }
+
     # Si l'utilisateur pose une question comme "3lash w9a3 lo ca", on ne saute PAS l'étape !
     if parsed.reply_kind == "question_hors_protocole":
         return {
@@ -171,6 +201,7 @@ Réponds UNIQUEMENT avec un JSON valide :
             "current_step": current_step,
             "bilan": bilan,
             "guardrail_notice": UI_MESSAGES["no_diagnosis_notice"][display_lang],
+            "needs_reclassify": False,
         }
 
     if parsed.reply_kind == "repeter":
@@ -179,6 +210,7 @@ Réponds UNIQUEMENT avec un JSON valide :
             "current_step": current_step,
             "bilan": bilan,
             "guardrail_notice": None,
+            "needs_reclassify": False,
         }
 
     # Enregistre la réponse dans le vrai champ médical du bilan
@@ -189,7 +221,10 @@ Réponds UNIQUEMENT avec un JSON valide :
         "current_step": current_step + 1,
         "bilan": bilan,
         "guardrail_notice": None,
+        "needs_reclassify": False,
     }
+
+
 
 
 def retrieve_step_rag_node(state: SessionState) -> dict[str, Any]:
@@ -236,9 +271,11 @@ def retrieve_step_rag_node(state: SessionState) -> dict[str, Any]:
 
 
 def route_after_entry(state: SessionState) -> str:
-    if state.get("scenario_id"):
-        return "classify_reply"
-    return "classify_scenario"
+    # Re-route vers classify_scenario dès qu'il n'y a plus de scénario actif ou qu'une correction a été détectée
+    if state.get("needs_reclassify") or not state.get("scenario_id"):
+        return "classify_scenario"
+    return "classify_reply"
+
 
 
 def route_after_scenario(state: SessionState) -> str:

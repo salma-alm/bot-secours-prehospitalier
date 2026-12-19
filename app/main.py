@@ -16,7 +16,7 @@ SESSIONS: dict[str, SessionState] = {}
 class ChatRequest(BaseModel):
     session_id: str | None = None
     message: str = Field(..., min_length=1)
-    language: str = "fr"
+    language: str | None = None  # None = laisser le graphe garder/détecter la langue
     gps: GeoLocation | None = None
 
 
@@ -33,13 +33,14 @@ def health_check():
 def chat_turn(req: ChatRequest) -> dict[str, Any]:
     sid = req.session_id or str(uuid4())
     gps_dict = req.gps.model_dump() if req.gps else {}
+    is_new_session = sid not in SESSIONS
 
     state: SessionState = SESSIONS.get(
         sid,
         {
             "session_id": sid,
             "user_message": req.message,
-            "language": req.language,
+            "language": req.language or "fr",
             "gps": gps_dict,
             "scenario_id": None,
             "scenario_title": None,
@@ -50,17 +51,24 @@ def chat_turn(req: ChatRequest) -> dict[str, Any]:
             "instruction_short": "",
             "check_question": "",
             "is_completed": False,
+            "needs_reclassify": False,
             "emergency": EmergencyNumbers().model_dump(),
         },
     )
+
     state["user_message"] = req.message
-    state["language"] = req.language
+    # On ne force la langue que sur le 1er message ou si l'utilisateur la choisit explicitement
+    if is_new_session and req.language:
+        state["language"] = req.language
+    elif req.language and req.language != "fr":
+        state["language"] = req.language
+
     if gps_dict:
         state["gps"] = gps_dict
 
     updated_state: SessionState = graph.invoke(state)
     SESSIONS[sid] = updated_state
-    
+
     return {
         "session_id": sid,
         "emergency": updated_state["emergency"],
