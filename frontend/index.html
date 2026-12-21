@@ -74,15 +74,13 @@
       padding: 16px;
     }
     h1, h2, h3 { margin: 0 0 10px 0; }
-    h1 { font-size: 1.25rem; }
     h2 { font-size: 1.05rem; color: #e2e8f0; }
-    .gps-row {
+    .top-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.95rem;
     }
     .badge {
       background: #0f172a;
@@ -90,6 +88,16 @@
       padding: 6px 10px;
       border-radius: 8px;
       font-family: monospace;
+      font-size: 0.85rem;
+    }
+    .lang-select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
     }
     input[type="text"] {
       width: 100%;
@@ -104,20 +112,37 @@
       border-left: 5px solid var(--blue);
       padding-left: 14px;
     }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .step-badge {
       display: inline-block;
       background: var(--blue);
       color: white;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 4px 12px;
       border-radius: 999px;
       font-size: 0.85rem;
-      margin-bottom: 8px;
+    }
+    .fallback-pill {
+      display: inline-block;
+      background: rgba(217, 119, 6, 0.25);
+      border: 1px solid var(--amber);
+      color: #fde68a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-left: 6px;
     }
     .instruction {
       font-size: 1.25rem;
       font-weight: 700;
-      margin: 8px 0;
+      margin: 12px 0 8px 0;
     }
     .question {
       font-size: 1.05rem;
@@ -131,7 +156,7 @@
       color: #fde68a;
       padding: 10px 12px;
       border-radius: 8px;
-      margin-bottom: 10px;
+      margin-top: 10px;
       font-size: 0.95rem;
     }
     .quick-actions {
@@ -145,25 +170,79 @@
       border: none;
       border-radius: 8px;
       padding: 12px 16px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: white;
     }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-yes { background: var(--green); flex: 1; }
     .btn-no { background: var(--red); flex: 1; }
     .btn-repeat { background: #475569; }
+    .btn-speak { background: #334155; font-size: 0.85rem; padding: 8px 12px; }
     .btn-send { background: var(--blue); }
-    .btn-reset { background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; padding: 8px 12px; }
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 7px 12px;
+    }
+    .btn-copy {
+      background: var(--blue);
+      font-size: 0.85rem;
+      padding: 8px 12px;
+    }
     .input-row {
       display: flex;
       gap: 8px;
       margin-top: 8px;
     }
+    .tool-box {
+      border: 1px solid var(--amber);
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pulse-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #475569;
+      display: inline-block;
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+    .pulse-dot.active {
+      background: #ef4444;
+      transform: scale(1.45);
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.9);
+    }
+    .timer-display {
+      font-family: monospace;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .summary-pre {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.92rem;
+      margin: 10px 0 0 0;
+      color: #e2e8f0;
+    }
     .bilan-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .bilan-item {
       background: #0f172a;
@@ -171,8 +250,8 @@
       border-radius: 8px;
       padding: 8px 10px;
     }
-    .bilan-key { font-size: 0.8rem; color: var(--muted); }
-    .bilan-val { font-weight: 700; font-size: 0.95rem; }
+    .bilan-key { font-size: 0.78rem; color: var(--muted); }
+    .bilan-val { font-weight: 700; font-size: 0.92rem; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -180,20 +259,29 @@
   <!-- Bandeau d'urgence permanent -->
   <header class="emergency-bar">
     <div class="emergency-buttons">
-      <a class="btn-call" href="tel:141">📞 141 SAMU</a>
-      <a class="btn-call" href="tel:15">🚒 15 Pompiers</a>
-      <a class="btn-call" href="tel:112">🆘 112 Mobile</a>
+      <a id="call-samu" class="btn-call" href="tel:141">📞 141 SAMU</a>
+      <a id="call-fire" class="btn-call" href="tel:15">🚒 15 Pompiers</a>
+      <a id="call-mobile" class="btn-call" href="tel:112">🆘 112 Mobile</a>
     </div>
-    <div class="speaker-tip">Passez l'appel en HAUT-PARLEUR tout en suivant les étapes ci-dessous.</div>
+    <div id="speaker-tip" class="speaker-tip">Passez l'appel en HAUT-PARLEUR tout en suivant les étapes ci-dessous.</div>
   </header>
 
   <main class="container">
 
-    <!-- Géolocalisation GPS + Repère -->
+    <!-- Géolocalisation GPS + Repère + Langue -->
     <section class="card">
-      <div class="gps-row">
-        <h2>📍 Localisation à dicter au régulateur</h2>
-        <span id="gps-status" class="badge">Recherche GPS...</span>
+      <div class="top-row">
+        <h2 id="loc-title">📍 Localisation à dicter au régulateur</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="gps-status" class="badge">Recherche GPS...</span>
+          <select id="lang-select" class="lang-select" aria-label="Langue">
+            <option value="auto">🌐 Auto</option>
+            <option value="fr">FR</option>
+            <option value="en">EN</option>
+            <option value="ar">العربية</option>
+            <option value="darija">الدارجة</option>
+          </select>
+        </div>
       </div>
       <div style="margin-top: 10px;">
         <input id="landmark-input" type="text" placeholder="Repère visuel proche (ex: devant la gare, café, pharmacie...)" />
@@ -202,9 +290,15 @@
 
     <!-- Guidage étape par étape -->
     <section class="card step-box">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span id="step-badge" class="step-badge">Prêt — Décrivez l'urgence</span>
-        <button class="btn-reset" onclick="resetSession()">Nouvelle urgence</button>
+      <div class="step-header">
+        <div>
+          <span id="step-badge" class="step-badge">Prêt — Décrivez l'urgence</span>
+          <span id="fallback-pill" class="fallback-pill" style="display:none;">Mode secours local</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button id="speak-btn" class="btn-speak" type="button" onclick="speakInstruction()">🔊 Lire</button>
+          <button id="reset-btn" class="btn-reset" type="button" onclick="resetSession()">Nouvelle urgence</button>
+        </div>
       </div>
 
       <div id="guardrail-box" class="notice" style="display:none;"></div>
@@ -215,9 +309,9 @@
       <div id="question-text" class="question"></div>
 
       <div id="quick-buttons" class="quick-actions" style="display:none;">
-        <button class="btn-yes" onclick="sendMessage('oui')">✅ Oui</button>
-        <button class="btn-no" onclick="sendMessage('non')">❌ Non</button>
-        <button class="btn-repeat" onclick="sendMessage('repeter')">🔁 Répéter</button>
+        <button id="btn-yes" class="btn-yes" type="button" onclick="sendMessage('oui')">✅ Oui</button>
+        <button id="btn-no" class="btn-no" type="button" onclick="sendMessage('non')">❌ Non</button>
+        <button id="btn-repeat" class="btn-repeat" type="button" onclick="sendMessage('repeter')">🔁 Répéter</button>
       </div>
 
       <form class="input-row" onsubmit="handleFormSubmit(event)">
@@ -226,22 +320,248 @@
       </form>
     </section>
 
-    <!-- Bilan Secouriste en direct -->
-    <section class="card">
-      <h2>📋 Bilan Secouriste (à lire au médecin du 141)</h2>
-      <div id="bilan-container" class="bilan-grid">
-        <div class="bilan-item">
-          <div class="bilan-key">Statut</div>
-          <div class="bilan-val">En attente du premier message</div>
+    <!-- Métronome RCP (affiché uniquement sur arret_cardiaque) -->
+    <section id="cpr-tool" class="card" style="display:none;">
+      <div class="tool-box">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="cpr-dot" class="pulse-dot"></span>
+          <div>
+            <strong id="cpr-title">Métronome RCP (110 bpm)</strong>
+            <div style="font-size:0.82rem; color:var(--muted);" id="cpr-sub">Suivez le rythme pour les compressions thoraciques</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="cpr-timer" class="timer-display">00:00</span>
+          <button id="cpr-toggle-btn" class="btn-yes" style="flex:0;" type="button" onclick="toggleCprMetronome()">Démarrer</button>
         </div>
       </div>
+    </section>
+
+    <!-- Minuteur brûlure (affiché uniquement sur brulure_grave) -->
+    <section id="burn-tool" class="card" style="display:none;">
+      <div class="tool-box">
+        <div>
+          <strong id="burn-title">Minuteur refroidissement brûlure (15 min)</strong>
+          <div style="font-size:0.82rem; color:var(--muted);" id="burn-sub">Eau tempérée en continu, sans glace</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="burn-timer" class="timer-display">15:00</span>
+          <button id="burn-toggle-btn" class="btn-yes" style="flex:0;" type="button" onclick="toggleBurnTimer()">Démarrer</button>
+          <button id="burn-reset-btn" class="btn-repeat" type="button" onclick="resetBurnTimer()">↺</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bilan Secouriste en direct + résumé copiable -->
+    <section class="card">
+      <div class="top-row">
+        <h2 id="bilan-title">📋 Bilan Secouriste (à lire au médecin du 141)</h2>
+        <button id="copy-bilan-btn" class="btn-copy" type="button" onclick="copySummary()">📋 Copier le bilan</button>
+      </div>
+      <pre id="bilan-summary" class="summary-pre">En attente du premier message.</pre>
+      <div id="bilan-container" class="bilan-grid"></div>
     </section>
 
   </main>
 
   <script>
-    let sessionId = null;
+    const SESSION_STORAGE_KEY = "secours_session_id";
+    let sessionId = localStorage.getItem(SESSION_STORAGE_KEY) || null;
+    let activeLang = "fr";
+    let currentScenarioId = null;
+    let lastSummaryText = "";
     let gpsCoords = { latitude: null, longitude: null, accuracy_m: null, landmark: "" };
+
+    let cprInterval = null;
+    let cprTimerInterval = null;
+    let cprSeconds = 0;
+    let audioCtx = null;
+
+    let burnInterval = null;
+    let burnRemainingSec = 15 * 60;
+
+    const I18N = {
+      fr: {
+        samu: "141 SAMU", fire: "15 Pompiers", mobile: "112 Mobile",
+        speakerTip: "Passez l'appel en HAUT-PARLEUR tout en suivant les étapes ci-dessous.",
+        locTitle: "📍 Localisation à dicter au régulateur",
+        landmarkPlaceholder: "Repère visuel proche (ex: devant la gare, café, pharmacie...)",
+        readyBadge: "Prêt — Décrivez l'urgence",
+        doneSuffix: "Séquence terminée",
+        stepWord: "Étape",
+        fallbackPill: "Mode secours local",
+        speak: "🔊 Lire",
+        reset: "Nouvelle urgence",
+        welcome: "Décrivez brièvement la situation (FR, EN, العربية ou Darija / Arabizi).",
+        yes: "✅ Oui", no: "❌ Non", repeat: "🔁 Répéter",
+        msgPlaceholder: "Écrivez ici (ex: kayn dem bezaf, il s'étouffe...)",
+        send: "Envoyer",
+        bilanTitle: "📋 Bilan Secouriste (à lire au médecin du 141)",
+        copyBtn: "📋 Copier le bilan",
+        copiedBtn: "✅ Copié !",
+        waiting: "En attente du premier message.",
+        previousScenarios: "Scénarios précédents",
+        events: "Horodatage",
+        cprTitle: "Métronome RCP (110 bpm)",
+        cprSub: "Suivez le rythme pour les compressions thoraciques",
+        burnTitle: "Minuteur refroidissement brûlure (15 min)",
+        burnSub: "Eau tempérée en continu, sans glace",
+        start: "Démarrer", stop: "Arrêter", pause: "Pause",
+        apiError: "Erreur de communication avec l'API de secours.",
+        gpsPending: "Recherche GPS...",
+        gpsUnavailable: "GPS non disponible — indiquez un repère",
+        gpsDenied: "GPS refusé — saisissez un repère ci-dessous",
+      },
+      en: {
+        samu: "141 SAMU", fire: "15 Fire Dept", mobile: "112 Mobile",
+        speakerTip: "Put the call on SPEAKERPHONE while following the steps below.",
+        locTitle: "📍 Location to tell the dispatcher",
+        landmarkPlaceholder: "Nearby landmark (e.g., train station, cafe, pharmacy...)",
+        readyBadge: "Ready — Describe the emergency",
+        doneSuffix: "Sequence completed",
+        stepWord: "Step",
+        fallbackPill: "Local fallback mode",
+        speak: "🔊 Read",
+        reset: "New emergency",
+        welcome: "Briefly describe the emergency (FR, EN, العربية or Darija / Arabizi).",
+        yes: "✅ Yes", no: "❌ No", repeat: "🔁 Repeat",
+        msgPlaceholder: "Type here (e.g., heavy bleeding, choking...)",
+        send: "Send",
+        bilanTitle: "📋 First-Aid Summary (to read to 141 doctor)",
+        copyBtn: "📋 Copy summary",
+        copiedBtn: "✅ Copied!",
+        waiting: "Waiting for the first message.",
+        previousScenarios: "Previous scenarios",
+        events: "Timestamps",
+        cprTitle: "CPR Metronome (110 bpm)",
+        cprSub: "Follow the rhythm for chest compressions",
+        burnTitle: "Burn cooling timer (15 min)",
+        burnSub: "Continuous lukewarm water, no ice",
+        start: "Start", stop: "Stop", pause: "Pause",
+        apiError: "Error communicating with the emergency API.",
+        gpsPending: "Getting GPS...",
+        gpsUnavailable: "GPS unavailable — enter a landmark",
+        gpsDenied: "GPS denied — enter a landmark below",
+      },
+      ar: {
+        samu: "141 الإسعاف", fire: "15 الوقاية المدنية", mobile: "112 طوارئ",
+        speakerTip: "شغّل مكبر الصوت أثناء متابعة الخطوات أدناه.",
+        locTitle: "📍 الموقع لإبلاغ المسعف",
+        landmarkPlaceholder: "علامة قريبة (مثال: أمام المحطة، مقهى، صيدلية...)",
+        readyBadge: "جاهز — صف الحالة الطارئة",
+        doneSuffix: "انتهت الخطوات",
+        stepWord: "الخطوة",
+        fallbackPill: "وضع الاحتياط المحلي",
+        speak: "🔊 قراءة",
+        reset: "حالة جديدة",
+        welcome: "صف الحالة باختصار (فرنسية، إنجليزية، عربية أو دارجة).",
+        yes: "✅ نعم", no: "❌ لا", repeat: "🔁 إعادة",
+        msgPlaceholder: "اكتب هنا (مثال: نزيف حاد، اختناق...)",
+        send: "إرسال",
+        bilanTitle: "📋 ملخص الإسعاف (لقراءته لطبيب 141)",
+        copyBtn: "📋 نسخ الملخص",
+        copiedBtn: "✅ تم النسخ!",
+        waiting: "في انتظار الرسالة الأولى.",
+        previousScenarios: "الحالات السابقة",
+        events: "التوقيت",
+        cprTitle: "مقياس إيقاع الإنعاش (110/دقيقة)",
+        cprSub: "اتبع الإيقاع أثناء الضغطات الصدرية",
+        burnTitle: "مؤقت تبريد الحرق (15 دقيقة)",
+        burnSub: "ماء فاتر مستمر بدون ثلج",
+        start: "بدء", stop: "إيقاف", pause: "إيقاف مؤقت",
+        apiError: "خطأ في الاتصال بخادم الطوارئ.",
+        gpsPending: "جارٍ تحديد الموقع...",
+        gpsUnavailable: "GPS غير متاح — اكتب علامة قريبة",
+        gpsDenied: "تم رفض GPS — اكتب علامة قريبة أدناه",
+      },
+      darija: {
+        samu: "141 الإسعاف", fire: "15 البومبية", mobile: "112 طوارئ",
+        speakerTip: "خدم haut-parleur ونتا متبع الخطوات اللي لتحت.",
+        locTitle: "📍 البلاصة اللي غتقول للإسعاف",
+        landmarkPlaceholder: "شي علامة قريبة (مثال: قدام المحطة، قهوة، فارماسي...)",
+        readyBadge: "واجد — وصف ليا الحالة",
+        doneSuffix: "سالاو الخطوات",
+        stepWord: "المرحلة",
+        fallbackPill: "الوضع المحلي",
+        speak: "🔊 قرا",
+        reset: "حالة جديدة",
+        welcome: "وصف ليا باختصار شنو واقع (فرنسية، إنجليزية، عربية ولا دارجة).",
+        yes: "✅ إيه", no: "❌ لا", repeat: "🔁 عاود",
+        msgPlaceholder: "كتب هنا (مثال: كاين دم بزاف، خناق...)",
+        send: "صيفط",
+        bilanTitle: "📋 ملخص الإسعاف (باش تقراه لطبيب 141)",
+        copyBtn: "📋 كوبي الملخص",
+        copiedBtn: "✅ تكوپا!",
+        waiting: "كنتسناو أول رسالة.",
+        previousScenarios: "الحالات اللي دازو",
+        events: "التوقيت",
+        cprTitle: "مقياس الضغط على الصدر (110/دقيقة)",
+        cprSub: "تبع الإيقاع ديال الضغطات",
+        burnTitle: "مؤقت تبريد الحرقة (15 دقيقة)",
+        burnSub: "ماء دافي بلا ثلج",
+        start: "بدا", stop: "حبس", pause: "وقف شوية",
+        apiError: "كاين مشكل فالاتصال مع السيرفر.",
+        gpsPending: "كنقلبو على GPS...",
+        gpsUnavailable: "GPS ما خدامش — كتب علامة قريبة",
+        gpsDenied: "GPS مرفوض — كتب علامة قريبة لتحت",
+      }
+    };
+
+    function t(key) {
+      const pack = I18N[activeLang] || I18N.fr;
+      return pack[key] || I18N.fr[key] || key;
+    }
+
+    function applyUiLanguage(lang, emergencyObj) {
+      activeLang = I18N[lang] ? lang : "fr";
+      const isRtl = activeLang === "ar" || activeLang === "darija";
+      document.documentElement.lang = activeLang === "darija" ? "ar" : activeLang;
+      document.body.dir = isRtl ? "rtl" : "ltr";
+
+      const samu = (emergencyObj && emergencyObj.samu) || "141";
+      const fire = (emergencyObj && emergencyObj.protection_civile) || "15";
+      const mobile = (emergencyObj && emergencyObj.urgence_mobile) || "112";
+      document.getElementById("call-samu").href = `tel:${samu}`;
+      document.getElementById("call-samu").textContent = `📞 ${t("samu")}`;
+      document.getElementById("call-fire").href = `tel:${fire}`;
+      document.getElementById("call-fire").textContent = `🚒 ${t("fire")}`;
+      document.getElementById("call-mobile").href = `tel:${mobile}`;
+      document.getElementById("call-mobile").textContent = `🆘 ${t("mobile")}`;
+
+      const tipFromApi = emergencyObj && emergencyObj.consigne_appel && emergencyObj.consigne_appel[activeLang];
+      document.getElementById("speaker-tip").textContent = tipFromApi || t("speakerTip");
+
+      document.getElementById("loc-title").textContent = t("locTitle");
+      document.getElementById("landmark-input").placeholder = t("landmarkPlaceholder");
+      document.getElementById("fallback-pill").textContent = t("fallbackPill");
+      document.getElementById("speak-btn").textContent = t("speak");
+      document.getElementById("reset-btn").textContent = t("reset");
+      document.getElementById("btn-yes").textContent = t("yes");
+      document.getElementById("btn-no").textContent = t("no");
+      document.getElementById("btn-repeat").textContent = t("repeat");
+      document.getElementById("msg-input").placeholder = t("msgPlaceholder");
+      document.getElementById("send-btn").textContent = t("send");
+      document.getElementById("bilan-title").textContent = t("bilanTitle");
+      document.getElementById("copy-bilan-btn").textContent = t("copyBtn");
+      document.getElementById("cpr-title").textContent = t("cprTitle");
+      document.getElementById("cpr-sub").textContent = t("cprSub");
+      document.getElementById("cpr-toggle-btn").textContent = cprInterval ? t("stop") : t("start");
+      document.getElementById("burn-title").textContent = t("burnTitle");
+      document.getElementById("burn-sub").textContent = t("burnSub");
+      document.getElementById("burn-toggle-btn").textContent = burnInterval ? t("pause") : t("start");
+    }
+
+    document.getElementById("lang-select").addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (val !== "auto") {
+        applyUiLanguage(val);
+        if (!currentScenarioId) {
+          document.getElementById("step-badge").textContent = t("readyBadge");
+          document.getElementById("instruction-text").textContent = t("welcome");
+          document.getElementById("bilan-summary").textContent = t("waiting");
+        }
+      }
+    });
 
     // Enregistrement du Service Worker PWA
     if ("serviceWorker" in navigator) {
@@ -251,8 +571,9 @@
     // Récupération automatique GPS
     function initGPS() {
       const statusEl = document.getElementById("gps-status");
+      statusEl.textContent = t("gpsPending");
       if (!("geolocation" in navigator)) {
-        statusEl.textContent = "GPS non disponible — indiquez un repère";
+        statusEl.textContent = t("gpsUnavailable");
         return;
       }
       navigator.geolocation.getCurrentPosition(
@@ -263,40 +584,133 @@
           statusEl.textContent = `${gpsCoords.latitude}, ${gpsCoords.longitude} (±${gpsCoords.accuracy_m}m)`;
         },
         () => {
-          statusEl.textContent = "GPS refusé — saisissez un repère ci-dessous";
+          statusEl.textContent = t("gpsDenied");
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
     }
 
-    function renderBilan(bilan) {
+    function appendBilanItem(container, key, value) {
+      const item = document.createElement("div");
+      item.className = "bilan-item";
+
+      const keyEl = document.createElement("div");
+      keyEl.className = "bilan-key";
+      keyEl.textContent = key;
+
+      const valEl = document.createElement("div");
+      valEl.className = "bilan-val";
+      valEl.textContent = value;
+
+      item.appendChild(keyEl);
+      item.appendChild(valEl);
+      container.appendChild(item);
+    }
+
+    function formatBilanValue(val) {
+      if (Array.isArray(val)) {
+        return val
+          .map((entry) => {
+            if (entry && typeof entry === "object" && "scenario_id" in entry) {
+              const stepInfo = entry.stopped_at_step != null ? ` (${t("stepWord")} ${entry.stopped_at_step})` : "";
+              return `${entry.scenario_id}${stepInfo}`;
+            }
+            return typeof entry === "object" ? JSON.stringify(entry) : String(entry);
+          })
+          .join(", ");
+      }
+      if (val && typeof val === "object") {
+        return Object.entries(val)
+          .map(([k, v]) => `${k}: ${String(v).replace("T", " ").slice(0, 19)}`)
+          .join(" | ");
+      }
+      return val == null ? "" : String(val);
+    }
+
+    function renderBilan(bilan, summaryText) {
+      const summaryEl = document.getElementById("bilan-summary");
+      lastSummaryText = summaryText || "";
+      summaryEl.textContent = lastSummaryText || t("waiting");
+      const isArabic = /[\u0600-\u06FF]/.test(summaryEl.textContent);
+      summaryEl.dir = isArabic ? "rtl" : "ltr";
+
       const container = document.getElementById("bilan-container");
       const entries = Object.entries(bilan || {});
       const landmark = document.getElementById("landmark-input").value.trim();
 
-      let html = "";
-      if (gpsCoords.latitude && gpsCoords.longitude) {
-        html += `<div class="bilan-item"><div class="bilan-key">GPS</div><div class="bilan-val">${gpsCoords.latitude}, ${gpsCoords.longitude}</div></div>`;
+      container.replaceChildren();
+
+      if (gpsCoords.latitude != null && gpsCoords.longitude != null) {
+        appendBilanItem(container, "GPS", `${gpsCoords.latitude}, ${gpsCoords.longitude}`);
       }
       if (landmark) {
-        html += `<div class="bilan-item"><div class="bilan-key">Repère</div><div class="bilan-val">${landmark}</div></div>`;
-      }
-
-      if (entries.length === 0 && !html) {
-        container.innerHTML = `<div class="bilan-item"><div class="bilan-key">Statut</div><div class="bilan-val">En attente d'informations</div></div>`;
-        return;
+        appendBilanItem(container, "Repère", landmark);
       }
 
       for (const [k, v] of entries) {
-        html += `<div class="bilan-item"><div class="bilan-key">${k}</div><div class="bilan-val">${v}</div></div>`;
+        if (k === "previous_scenarios") {
+          appendBilanItem(container, t("previousScenarios"), formatBilanValue(v));
+        } else if (k === "events") {
+          appendBilanItem(container, t("events"), formatBilanValue(v));
+        } else {
+          appendBilanItem(container, k, formatBilanValue(v));
+        }
       }
-      container.innerHTML = html;
+    }
+
+    function updateContextualTools(scenarioId) {
+      currentScenarioId = scenarioId || null;
+      document.getElementById("cpr-tool").style.display = scenarioId === "arret_cardiaque" ? "block" : "none";
+      document.getElementById("burn-tool").style.display = scenarioId === "brulure_grave" ? "block" : "none";
+      if (scenarioId !== "arret_cardiaque") stopCprMetronome();
+      if (scenarioId !== "brulure_grave") pauseBurnTimer();
+    }
+
+    function applyResponseState(data) {
+      if (data.language && I18N[data.language]) {
+        applyUiLanguage(data.language, data.emergency);
+      } else if (data.emergency) {
+        applyUiLanguage(activeLang, data.emergency);
+      }
+
+      const stepBadge = document.getElementById("step-badge");
+      if (data.scenario_title) {
+        stepBadge.textContent = data.is_completed
+          ? `${data.scenario_title} — ${t("doneSuffix")}`
+          : `${data.scenario_title} — ${t("stepWord")} ${data.current_step}`;
+      } else {
+        stepBadge.textContent = t("readyBadge");
+      }
+
+      document.getElementById("fallback-pill").style.display = data.fallback_used ? "inline-block" : "none";
+
+      const noticeBox = document.getElementById("guardrail-box");
+      if (data.guardrail_notice) {
+        noticeBox.style.display = "block";
+        noticeBox.textContent = data.guardrail_notice;
+      } else {
+        noticeBox.style.display = "none";
+      }
+
+      const instrEl = document.getElementById("instruction-text");
+      const questEl = document.getElementById("question-text");
+      instrEl.textContent = data.instruction_short || t("welcome");
+      questEl.textContent = data.check_question || "";
+
+      const isArabic = /[\u0600-\u06FF]/.test(instrEl.textContent);
+      instrEl.dir = isArabic ? "rtl" : "ltr";
+      questEl.dir = isArabic ? "rtl" : "ltr";
+
+      document.getElementById("quick-buttons").style.display = data.scenario_id ? "flex" : "none";
+      updateContextualTools(data.scenario_id);
+      renderBilan(data.bilan, data.bilan_summary);
     }
 
     async function sendMessage(text) {
       const sendBtn = document.getElementById("send-btn");
       const inputEl = document.getElementById("msg-input");
       const landmark = document.getElementById("landmark-input").value.trim();
+      const selectedLang = document.getElementById("lang-select").value;
       gpsCoords.landmark = landmark || null;
 
       sendBtn.disabled = true;
@@ -309,51 +723,48 @@
           body: JSON.stringify({
             session_id: sessionId,
             message: text,
-            language: "fr",
+            language: selectedLang === "auto" ? null : selectedLang,
             gps: gpsCoords
           })
         });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
         const data = await res.json();
         sessionId = data.session_id;
-
-        // Mise à jour badge étape
-        const stepBadge = document.getElementById("step-badge");
-        if (data.scenario_title) {
-          stepBadge.textContent = data.is_completed
-            ? `${data.scenario_title} — Séquence terminée`
-            : `${data.scenario_title} — Étape ${data.current_step}`;
-        }
-
-        // Guardrail notice
-        const noticeBox = document.getElementById("guardrail-box");
-        if (data.guardrail_notice) {
-          noticeBox.style.display = "block";
-          noticeBox.textContent = data.guardrail_notice;
-        } else {
-          noticeBox.style.display = "none";
-        }
-
-        // Consigne et question (support RTL automatique si arabe/darija)
-        const instrEl = document.getElementById("instruction-text");
-        const questEl = document.getElementById("question-text");
-        instrEl.textContent = data.instruction_short || "";
-        questEl.textContent = data.check_question || "";
-
-        const isArabic = /[\u0600-\u06FF]/.test(data.instruction_short || "");
-        instrEl.dir = isArabic ? "rtl" : "ltr";
-        questEl.dir = isArabic ? "rtl" : "ltr";
-
-        // Afficher boutons rapides dès qu'un scénario est actif
-        document.getElementById("quick-buttons").style.display = data.scenario_id ? "flex" : "none";
-
-        renderBilan(data.bilan);
+        localStorage.setItem(SESSION_STORAGE_KEY, sessionId);
+        applyResponseState(data);
         inputEl.value = "";
       } catch (err) {
-        alert("Erreur de communication avec l'API de secours.");
+        alert(t("apiError"));
       } finally {
         sendBtn.disabled = false;
-        sendBtn.textContent = "Envoyer";
+        sendBtn.textContent = t("send");
       }
+    }
+
+    async function restoreSessionIfAny() {
+      if (!sessionId) return;
+      try {
+        const res = await fetch(`/sessions/${encodeURIComponent(sessionId)}`);
+        if (!res.ok) {
+          if (res.status === 404) {
+            sessionId = null;
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+          }
+          return;
+        }
+        const payload = await res.json();
+        if (payload && payload.state) {
+          if (payload.state.gps) {
+            gpsCoords = { ...gpsCoords, ...payload.state.gps };
+            if (gpsCoords.landmark) {
+              document.getElementById("landmark-input").value = gpsCoords.landmark;
+            }
+          }
+          applyResponseState(payload.state);
+        }
+      } catch (_) {}
     }
 
     function handleFormSubmit(e) {
@@ -364,16 +775,135 @@
 
     function resetSession() {
       sessionId = null;
-      document.getElementById("step-badge").textContent = "Prêt — Décrivez l'urgence";
-      document.getElementById("instruction-text").textContent = "Décrivez brièvement la situation (FR, EN, العربية ou Darija / Arabizi).";
-      document.getElementById("instruction-text").dir = "ltr";
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      stopCprMetronome();
+      resetBurnTimer();
+      updateContextualTools(null);
+      document.getElementById("step-badge").textContent = t("readyBadge");
+      document.getElementById("fallback-pill").style.display = "none";
+      document.getElementById("instruction-text").textContent = t("welcome");
+      document.getElementById("instruction-text").dir = (activeLang === "ar" || activeLang === "darija") ? "rtl" : "ltr";
       document.getElementById("question-text").textContent = "";
       document.getElementById("guardrail-box").style.display = "none";
       document.getElementById("quick-buttons").style.display = "none";
-      renderBilan({});
+      renderBilan({}, "");
     }
 
+    function speakInstruction() {
+      if (!("speechSynthesis" in window)) return;
+      const instr = document.getElementById("instruction-text").textContent || "";
+      const quest = document.getElementById("question-text").textContent || "";
+      const fullText = `${instr}. ${quest}`.trim();
+      if (!fullText) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(fullText);
+      utter.lang = activeLang === "en" ? "en-US" : (activeLang === "ar" || activeLang === "darija") ? "ar-MA" : "fr-FR";
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function copySummary() {
+      const text = lastSummaryText || document.getElementById("bilan-summary").textContent || "";
+      const btn = document.getElementById("copy-bilan-btn");
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        btn.textContent = t("copiedBtn");
+        setTimeout(() => { btn.textContent = t("copyBtn"); }, 1800);
+      } catch (_) {}
+    }
+
+    function formatMMSS(totalSec) {
+      const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function beepTick() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+      } catch (_) {}
+    }
+
+    function pulseCprBeat() {
+      const dot = document.getElementById("cpr-dot");
+      dot.classList.add("active");
+      beepTick();
+      setTimeout(() => dot.classList.remove("active"), 150);
+    }
+
+    function toggleCprMetronome() {
+      if (cprInterval) {
+        stopCprMetronome();
+      } else {
+        cprSeconds = 0;
+        document.getElementById("cpr-timer").textContent = "00:00";
+        pulseCprBeat();
+        cprInterval = setInterval(pulseCprBeat, Math.round(60000 / 110));
+        cprTimerInterval = setInterval(() => {
+          cprSeconds += 1;
+          document.getElementById("cpr-timer").textContent = formatMMSS(cprSeconds);
+        }, 1000);
+        document.getElementById("cpr-toggle-btn").textContent = t("stop");
+      }
+    }
+
+    function stopCprMetronome() {
+      if (cprInterval) { clearInterval(cprInterval); cprInterval = null; }
+      if (cprTimerInterval) { clearInterval(cprTimerInterval); cprTimerInterval = null; }
+      document.getElementById("cpr-dot").classList.remove("active");
+      document.getElementById("cpr-toggle-btn").textContent = t("start");
+    }
+
+    function toggleBurnTimer() {
+      if (burnInterval) {
+        pauseBurnTimer();
+      } else {
+        if (burnRemainingSec <= 0) burnRemainingSec = 15 * 60;
+        burnInterval = setInterval(() => {
+          burnRemainingSec = Math.max(0, burnRemainingSec - 1);
+          document.getElementById("burn-timer").textContent = formatMMSS(burnRemainingSec);
+          if (burnRemainingSec === 0) {
+            pauseBurnTimer();
+            beepTick();
+          }
+        }, 1000);
+        document.getElementById("burn-toggle-btn").textContent = t("pause");
+      }
+    }
+
+    function pauseBurnTimer() {
+      if (burnInterval) { clearInterval(burnInterval); burnInterval = null; }
+      document.getElementById("burn-toggle-btn").textContent = t("start");
+    }
+
+    function resetBurnTimer() {
+      pauseBurnTimer();
+      burnRemainingSec = 15 * 60;
+      document.getElementById("burn-timer").textContent = formatMMSS(burnRemainingSec);
+    }
+
+    applyUiLanguage("fr");
     initGPS();
+    restoreSessionIfAny();
   </script>
 </body>
 </html>
