@@ -2,14 +2,8 @@ FROM python:3.11-slim
 
 WORKDIR /code
 
-RUN pip install --no-cache-dir \
-    fastapi \
-    uvicorn[standard] \
-    pydantic \
-    pydantic-settings \
-    qdrant-client \
-    httpx \
-    langgraph
+COPY requirements.txt /code/requirements.txt
+RUN pip install --no-cache-dir -r /code/requirements.txt
 
 COPY . /code
 

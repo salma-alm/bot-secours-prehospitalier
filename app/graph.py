@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from typing import Any
 
@@ -9,9 +10,11 @@ from qdrant_client.models import FieldCondition, Filter, MatchValue
 
 from schemas import ReplyClassification, ScenarioClassification, SessionState
 
+logger = logging.getLogger(__name__)
+
 OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama:11434")
 QDRANT_URL = os.getenv("QDRANT_URL", "http://qdrant:6333")
-LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
+LLM_MODEL = os.getenv("OLLAMA_LLM_MODEL") or os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "fiches_reflexes")
 
 VALID_SCENARIOS = [
@@ -107,6 +110,7 @@ Réponds UNIQUEMENT avec un JSON valide :
     try:
         parsed = ScenarioClassification.model_validate(_call_ollama_json(prompt))
     except Exception:
+        logger.exception("Erreur lors de la classification du scénario via Ollama (modèle=%s)", LLM_MODEL)
         parsed = ScenarioClassification(scenario_id="inconnu", detected_language="fr", confidence=0.0)
 
     display_lang = _normalize_display_lang(parsed.detected_language)
@@ -117,13 +121,15 @@ Réponds UNIQUEMENT avec un JSON valide :
             "scenario_id": None,
             "scenario_title": None,
             "current_step": 1,
+            "current_bilan_field": None,
             "instruction_short": UI_MESSAGES["ask_scenario"][display_lang],
             "check_question": UI_MESSAGES["ask_describe"][display_lang],
             "guardrail_notice": None,
             "is_completed": False,
+            "needs_reclassify": False,
         }
 
-        # Conserve les données déjà collectées (ex. previous_scenarios, gps, etc.)
+    # Conserve les données déjà collectées (ex. previous_scenarios, gps, etc.)
     merged_bilan = dict(state.get("bilan") or {})
     merged_bilan["scenario_id"] = parsed.scenario_id
 
@@ -153,10 +159,12 @@ Valeurs possibles pour reply_kind :
 - "suivant" : passer à la suite (ex: suivant, next, التالي, زيد, kmmel)
 - "repeter" : répéter la consigne (ex: répète, repeat, عاود, 3awed, ma fhemtch)
 - "question_hors_protocole" : l'utilisateur pose une question sur la cause ou demande un avis médical au lieu de répondre (ex: "pourquoi ça lui est arrivé ?", "3lash w9a3 lo ca", "chno ssbab", "why did this happen?")
+- "changer_scenario" : l'utilisateur conteste ou corrige le scénario en cours, ou signale un autre problème d'urgence principal (ex: "non c'est pas une brûlure, c'est son cœur", "je me suis trompé, il s'étouffe", "actually he's bleeding heavily", "لا ماشي حرقة راه قلبو", "la machi hadchi, rah tay7 w ma kitnefes-ch")
 - "autre" : autre information utile
 
 Détecte aussi detected_language parmi : "fr", "en", "ar", "darija", "darija_latin".
 
+Scénario en cours : "{state.get("scenario_title") or state.get("scenario_id") or ""}"
 Question posée : "{state.get("check_question", "")}"
 Réponse utilisateur : "{msg}"
 
@@ -166,11 +174,12 @@ Réponds UNIQUEMENT avec un JSON valide :
     try:
         parsed = ReplyClassification.model_validate(_call_ollama_json(prompt))
     except Exception:
+        logger.exception("Erreur lors de la classification de réponse via Ollama (modèle=%s)", LLM_MODEL)
         parsed = ReplyClassification(reply_kind="autre", detected_language=state.get("language", "fr"), extracted_value=msg)
 
     display_lang = _normalize_display_lang(parsed.detected_language)
 
-        # Si l'utilisateur conteste le cas en cours ("non c'est pas une brûlure, c'est son cœur"),
+    # Si l'utilisateur conteste le cas en cours ("non c'est pas une brûlure, c'est son cœur"),
     # on garde bilan/gps/session_id et on archive l'ancien scénario avant de reclassifier.
     if parsed.reply_kind == "changer_scenario":
         previous_scenarios = list(bilan.get("previous_scenarios") or [])
@@ -182,6 +191,7 @@ Réponds UNIQUEMENT avec un JSON valide :
                 }
             )
         bilan["previous_scenarios"] = previous_scenarios
+        bilan.pop("scenario_id", None)
         return {
             "language": display_lang,
             "scenario_id": None,          # seul le protocole actif est libéré pour reclassification
@@ -278,6 +288,12 @@ def route_after_entry(state: SessionState) -> str:
 
 
 
+def route_after_reply(state: SessionState) -> str:
+    if state.get("needs_reclassify"):
+        return "classify_scenario"
+    return "rag_step"
+
+
 def route_after_scenario(state: SessionState) -> str:
     if state.get("scenario_id"):
         return "rag_step"
@@ -293,7 +309,7 @@ def build_emergency_graph():
 
     builder.add_conditional_edges(START, route_after_entry)
     builder.add_conditional_edges("classify_scenario", route_after_scenario)
-    builder.add_edge("classify_reply", "rag_step")
+    builder.add_conditional_edges("classify_reply", route_after_reply)
     builder.add_edge("rag_step", END)
 
     return builder.compile()

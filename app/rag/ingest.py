@@ -11,7 +11,7 @@ from qdrant_client.models import Distance, PointStruct, VectorParams
 
 OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama:11434")
 QDRANT_URL = os.getenv("QDRANT_URL", "http://qdrant:6333")
-EMBED_MODEL = os.getenv("EMBEDDING_MODEL", "bge-m3")
+EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL") or os.getenv("EMBEDDING_MODEL", "bge-m3")
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "fiches_reflexes")
 
 default_path = Path("/code/data/protocols/fiches_reflexes.json")
