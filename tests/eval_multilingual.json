@@ -1,0 +1,33 @@
+[
+  {"text": "il s'est effondré, son coeur s'est arrêté et il ne respire plus", "expected_scenario": "arret_cardiaque", "expected_lang": "fr"},
+  {"text": "he collapsed and is not breathing", "expected_scenario": "arret_cardiaque", "expected_lang": "en"},
+  {"text": "توقف القلب ولا يتنفس", "expected_scenario": "arret_cardiaque", "expected_lang": "ar"},
+  {"text": "9albo w9ef o ma kitnefes-ch", "expected_scenario": "arret_cardiaque", "expected_lang": "darija_latin"},
+
+  {"text": "il saigne abondamment d'une plaie au bras", "expected_scenario": "hemorragie_externe", "expected_lang": "fr"},
+  {"text": "heavy bleeding from a deep wound", "expected_scenario": "hemorragie_externe", "expected_lang": "en"},
+  {"text": "نزيف حاد من اليد", "expected_scenario": "hemorragie_externe", "expected_lang": "ar"},
+  {"text": "kayn dem bezaf mn yedo", "expected_scenario": "hemorragie_externe", "expected_lang": "darija_latin"},
+
+  {"text": "elle s'étouffe en mangeant", "expected_scenario": "etouffement_obstruction", "expected_lang": "fr"},
+  {"text": "she is choking on food", "expected_scenario": "etouffement_obstruction", "expected_lang": "en"},
+  {"text": "شخص يختنق بالطعام", "expected_scenario": "etouffement_obstruction", "expected_lang": "ar"},
+  {"text": "7sel lih chi haja f 7el9o may9derch ytnefes", "expected_scenario": "etouffement_obstruction", "expected_lang": "darija_latin"},
+
+  {"text": "il est inconscient mais il respire", "expected_scenario": "inconscience_pls", "expected_lang": "fr"},
+  {"text": "she fainted and is not responding", "expected_scenario": "inconscience_pls", "expected_lang": "en"},
+  {"text": "فاقد الوعي ولا يستجيب", "expected_scenario": "inconscience_pls", "expected_lang": "ar"},
+  {"text": "ta7 o ma b9ach ki jawb", "expected_scenario": "inconscience_pls", "expected_lang": "darija_latin"},
+
+  {"text": "il s'est brûlé avec de l'eau bouillante", "expected_scenario": "brulure_grave", "expected_lang": "fr"},
+  {"text": "burned with hot water", "expected_scenario": "brulure_grave", "expected_lang": "en"},
+  {"text": "حرق خطير بالماء الساخن", "expected_scenario": "brulure_grave", "expected_lang": "ar"},
+  {"text": "t7re9 b lma tayb", "expected_scenario": "brulure_grave", "expected_lang": "darija_latin"},
+
+  {"text": "il a une forte douleur à la poitrine", "expected_scenario": "malaise_douleur_thoracique", "expected_lang": "fr"},
+  {"text": "severe chest pain", "expected_scenario": "malaise_douleur_thoracique", "expected_lang": "en"},
+  {"text": "ألم في الصدر", "expected_scenario": "malaise_douleur_thoracique", "expected_lang": "ar"},
+  {"text": "3endo 7ri9 f sedro", "expected_scenario": "malaise_douleur_thoracique", "expected_lang": "darija_latin"},
+
+  {"text": "bonjour j'ai besoin d'aide", "expected_scenario": "inconnu", "expected_lang": "fr"}
+]

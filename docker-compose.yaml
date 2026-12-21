@@ -26,6 +26,7 @@ services:
     volumes:
       - ./app:/code
       - ./data:/code/data:ro
+      - ./tests:/code/tests:ro
       - sqlite_data:/code/db
     depends_on:
       - qdrant
