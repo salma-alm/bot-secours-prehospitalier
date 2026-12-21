@@ -5,6 +5,7 @@ from uuid import uuid4
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+from bilan import build_bilan_summary
 from graph import build_emergency_graph
 from schemas import EmergencyNumbers, GeoLocation, SessionState
 
@@ -46,8 +47,10 @@ def chat_turn(req: ChatRequest) -> dict[str, Any]:
             "scenario_title": None,
             "current_step": 1,
             "current_bilan_field": None,
+            "current_transitions": {},
             "guardrail_notice": None,
             "bilan": {},
+            "bilan_summary": "",
             "instruction_short": "",
             "check_question": "",
             "is_completed": False,
@@ -67,10 +70,12 @@ def chat_turn(req: ChatRequest) -> dict[str, Any]:
         state["gps"] = gps_dict
 
     updated_state: SessionState = graph.invoke(state)
+    updated_state["bilan_summary"] = build_bilan_summary(updated_state)
     SESSIONS[sid] = updated_state
 
     return {
         "session_id": sid,
+        "language": updated_state.get("language", "fr"),
         "emergency": updated_state["emergency"],
         "scenario_id": updated_state["scenario_id"],
         "scenario_title": updated_state["scenario_title"],
@@ -79,6 +84,7 @@ def chat_turn(req: ChatRequest) -> dict[str, Any]:
         "check_question": updated_state["check_question"],
         "guardrail_notice": updated_state.get("guardrail_notice"),
         "bilan": updated_state["bilan"],
+        "bilan_summary": updated_state["bilan_summary"],
         "gps": updated_state["gps"],
         "is_completed": updated_state["is_completed"],
     }

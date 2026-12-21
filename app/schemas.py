@@ -64,7 +64,9 @@ class SessionState(TypedDict):
     scenario_title: str | None
     current_step: int
     current_bilan_field: str | None
+    current_transitions: dict[str, Any]
     bilan: dict[str, Any]
+    bilan_summary: str
     instruction_short: str
     check_question: str
     guardrail_notice: str | None

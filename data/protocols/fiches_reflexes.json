@@ -9,7 +9,7 @@
         "darija": "شكّ في توقف القلب"
       },
       "priorite": "vitale_immediate",
-      "champs_bilan": ["appel_lance", "conscience", "respiration", "dae_demande", "rcp_demarree"],
+      "champs_bilan": ["appel_lance", "conscience", "respiration", "rcp_demarree"],
       "steps": [
         {
           "step_order": 1,
@@ -57,7 +57,14 @@
             "ar": "هل يتنفس الشخص بشكل طبيعي؟",
             "darija": "واش الشخص كيتنفس مزيان؟"
           },
-          "bilan_field": "respiration"
+          "bilan_field": "respiration",
+          "transitions": {
+            "on_yes": {
+              "switch_scenario": "inconscience_pls",
+              "step": 2,
+              "notice_key": "switch_to_pls"
+            }
+          }
         },
         {
           "step_order": 4,
@@ -86,7 +93,7 @@
         "darija": "نزيف خارجي كثير"
       },
       "priorite": "vitale_immediate",
-      "champs_bilan": ["appel_lance", "localisation_saignement", "compression_active", "saignement_controle"],
+      "champs_bilan": ["compression_active", "appel_lance", "saignement_controle"],
       "steps": [
         {
           "step_order": 1,
@@ -147,7 +154,7 @@
         "darija": "اختناق (حصلت ليه شي حاجة فالحلق)"
       },
       "priorite": "vitale_immediate",
-      "champs_bilan": ["peut_parler_ou_tousser", "claques_dos_effectuees", "compressions_effectuees", "objet_expulse"],
+      "champs_bilan": ["peut_parler_ou_tousser", "objet_expulse", "compressions_effectuees"],
       "steps": [
         {
           "step_order": 1,
@@ -163,7 +170,13 @@
             "ar": "هل يستطيع الكلام أو السعال بوضوح؟",
             "darija": "واش كيقدر يهضر ولا يكحب مزيان؟"
           },
-          "bilan_field": "peut_parler_ou_tousser"
+          "bilan_field": "peut_parler_ou_tousser",
+          "transitions": {
+            "on_yes": {
+              "complete": true,
+              "notice_key": "partial_obstruction"
+            }
+          }
         },
         {
           "step_order": 2,
@@ -179,7 +192,13 @@
             "ar": "هل زال الانسداد بعد الضربات على الظهر؟",
             "darija": "واش خرجات ديك الحاجة من بعد الضربات فالظهر؟"
           },
-          "bilan_field": "objet_expulse"
+          "bilan_field": "objet_expulse",
+          "transitions": {
+            "on_yes": {
+              "complete": true,
+              "notice_key": "obstruction_cleared"
+            }
+          }
         },
         {
           "step_order": 3,
@@ -208,7 +227,7 @@
         "darija": "فقدان الوعي ولكن كيتنفس"
       },
       "priorite": "vitale_ou_grave",
-      "champs_bilan": ["conscience", "respiration", "pls_realisee", "appel_lance"],
+      "champs_bilan": ["respiration", "pls_realisee", "appel_lance"],
       "steps": [
         {
           "step_order": 1,
@@ -224,7 +243,14 @@
             "ar": "هل لا يزال فاقداً للوعي لكنه يتنفس بشكل جيد؟",
             "darija": "واش باقي فاقد الوعي ولكن كيتنفس مزيان؟"
           },
-          "bilan_field": "respiration"
+          "bilan_field": "respiration",
+          "transitions": {
+            "on_no": {
+              "switch_scenario": "arret_cardiaque",
+              "step": 1,
+              "notice_key": "switch_to_cardiac_arrest"
+            }
+          }
         },
         {
           "step_order": 2,
@@ -269,7 +295,7 @@
         "darija": "حرقة خطيرة (بالعافية ولا بمادة كيميائية)"
       },
       "priorite": "grave_a_surveiller",
-      "champs_bilan": ["agent_brulure", "refroidissement_eau", "appel_lance", "vetements_retires"],
+      "champs_bilan": ["refroidissement_eau", "appel_lance", "vetements_retires"],
       "steps": [
         {
           "step_order": 1,
@@ -330,7 +356,7 @@
         "darija": "سخفة ولا حريق فالصدر"
       },
       "priorite": "grave_a_surveiller",
-      "champs_bilan": ["conscience", "douleur_thoracique", "position_repos", "appel_lance"],
+      "champs_bilan": ["position_repos", "appel_lance", "conscience"],
       "steps": [
         {
           "step_order": 1,

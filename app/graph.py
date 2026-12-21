@@ -8,6 +8,8 @@ from langgraph.graph import END, START, StateGraph
 from qdrant_client import QdrantClient
 from qdrant_client.models import FieldCondition, Filter, MatchValue
 
+from bilan import build_bilan_summary, record_field_event, record_scenario_event
+from protocols import get_step_payload, get_transitions
 from schemas import ReplyClassification, ScenarioClassification, SessionState
 
 logger = logging.getLogger(__name__)
@@ -56,6 +58,30 @@ UI_MESSAGES = {
         "en": "I cannot diagnose the medical cause. Follow the first-aid step below first and report it to the 141 emergency doctor.",
         "ar": "لا أستطيع تشخيص السبب الطبي. طبّق خطوة الإسعاف أدناه أولاً وأبلغ طبيب الطوارئ على 141.",
         "darija": "ما نقدرش نشخّص السبب الطبي. دير أولاً حركة الإسعاف اللي لتحت وقولها للطبيب ديال 141.",
+    },
+    "switch_to_pls": {
+        "fr": "La personne respire normalement : passage au protocole Position Latérale de Sécurité (PLS).",
+        "en": "The person is breathing normally: switching to the recovery position protocol.",
+        "ar": "الشخص يتنفس بشكل طبيعي: الانتقال إلى بروتوكول وضعية الإفاقة الجانبية (PLS).",
+        "darija": "الشخص كيتنفس مزيان: غادي ندوزو لبروتوكول وضعية الأمان (PLS).",
+    },
+    "switch_to_cardiac_arrest": {
+        "fr": "Respiration absente ou anormale : bascule immédiate vers le protocole Arrêt cardiaque.",
+        "en": "No normal breathing: switching immediately to the Cardiac Arrest protocol.",
+        "ar": "لا يوجد تنفس طبيعي: الانتقال الفوري إلى بروتوكول توقف القلب.",
+        "darija": "ما كيتنفسش مزيان: غادي ندوزو دابا لبروتوكول توقف القلب.",
+    },
+    "partial_obstruction": {
+        "fr": "Obstruction partielle : encouragez la personne à tousser sans taper dans le dos, et surveillez sa respiration. Appelez le 141 ou le 15 si son état s'aggrave.",
+        "en": "Partial obstruction: encourage the person to keep coughing without giving back blows, and monitor breathing. Call 141 or 15 if it worsens.",
+        "ar": "انسداد جزئي: شجّع الشخص على السعال دون ضربه على الظهر، وراقب تنفسه. اتصل بـ 141 أو 15 إذا ساءت حالته.",
+        "darija": "اختناق خفيف: خليه يكحب بلا ما تضربو فالظهر، وبقى مراقب التنفس ديالو. عيّط لـ 141 ولا 15 إلا تزيرت الحالة.",
+    },
+    "obstruction_cleared": {
+        "fr": "L'obstruction est levée : inutile de faire les compressions abdominales. Surveillez la respiration et demandez un avis médical au 141 ou 15.",
+        "en": "The airway is clear: no abdominal thrusts are needed. Monitor breathing and seek medical advice from 141 or 15.",
+        "ar": "تم فتح مجرى الهواء: لا حاجة للضغطات البطنية. راقب التنفس واطلب استشارة طبية عبر 141 أو 15.",
+        "darija": "تفتح مجرى التنفس: ما كاين لاش تدير الضغطات فالكرش. بقى مراقب التنفس وسول الطبيب فـ 141 ولا 15.",
     },
 }
 
@@ -132,11 +158,13 @@ Réponds UNIQUEMENT avec un JSON valide :
     # Conserve les données déjà collectées (ex. previous_scenarios, gps, etc.)
     merged_bilan = dict(state.get("bilan") or {})
     merged_bilan["scenario_id"] = parsed.scenario_id
+    record_scenario_event(merged_bilan)
 
     return {
         "language": display_lang,
         "scenario_id": parsed.scenario_id,
         "current_step": 1,
+        "current_transitions": {},
         "bilan": merged_bilan,
         "guardrail_notice": None,
         "is_completed": False,
@@ -223,8 +251,74 @@ Réponds UNIQUEMENT avec un JSON valide :
             "needs_reclassify": False,
         }
 
-    # Enregistre la réponse dans le vrai champ médical du bilan
-    bilan[bilan_field] = parsed.reply_kind if parsed.reply_kind in {"oui", "non"} else msg
+    # Si le protocole est déjà terminé, on enregistre le suivi sans incrémenter l'étape à l'infini
+    if state.get("is_completed"):
+        val = parsed.reply_kind if parsed.reply_kind in {"oui", "non"} else msg
+        bilan["secours_en_route"] = val
+        record_field_event(bilan, "secours_en_route", val)
+        return {
+            "language": display_lang,
+            "current_step": current_step,
+            "bilan": bilan,
+            "instruction_short": UI_MESSAGES["protocol_done"][display_lang],
+            "check_question": UI_MESSAGES["ask_responders"][display_lang],
+            "guardrail_notice": None,
+            "is_completed": True,
+            "needs_reclassify": False,
+        }
+
+    # Enregistre la réponse dans le vrai champ médical du bilan + horodatage
+    recorded_val = parsed.reply_kind if parsed.reply_kind in {"oui", "non"} else msg
+    bilan[bilan_field] = recorded_val
+    record_field_event(bilan, bilan_field, recorded_val)
+
+    # Transitions conditionnelles pilotées par les données (fiches_reflexes.json / Qdrant)
+    transitions = state.get("current_transitions") or get_transitions(state.get("scenario_id"), current_step)
+    rule: dict[str, Any] | None = None
+    if parsed.reply_kind == "oui":
+        rule = transitions.get("on_yes")
+    elif parsed.reply_kind == "non":
+        rule = transitions.get("on_no")
+
+    if isinstance(rule, dict):
+        notice_key = rule.get("notice_key")
+        if rule.get("complete"):
+            return {
+                "language": display_lang,
+                "current_step": current_step,
+                "current_transitions": {},
+                "bilan": bilan,
+                "instruction_short": UI_MESSAGES.get(notice_key, UI_MESSAGES["protocol_done"])[display_lang],
+                "check_question": UI_MESSAGES["ask_responders"][display_lang],
+                "guardrail_notice": None,
+                "is_completed": True,
+                "needs_reclassify": False,
+            }
+        target_scenario = rule.get("switch_scenario")
+        if target_scenario:
+            previous_scenarios = list(bilan.get("previous_scenarios") or [])
+            if state.get("scenario_id"):
+                previous_scenarios.append(
+                    {
+                        "scenario_id": state["scenario_id"],
+                        "stopped_at_step": current_step,
+                        "reason": f"transition:{bilan_field}={parsed.reply_kind}",
+                    }
+                )
+            bilan["previous_scenarios"] = previous_scenarios
+            bilan["scenario_id"] = target_scenario
+            record_scenario_event(bilan)
+            return {
+                "language": display_lang,
+                "scenario_id": target_scenario,
+                "scenario_title": None,
+                "current_step": int(rule.get("step", 1)),
+                "current_transitions": {},
+                "bilan": bilan,
+                "guardrail_notice": UI_MESSAGES[notice_key][display_lang] if notice_key in UI_MESSAGES else None,
+                "is_completed": False,
+                "needs_reclassify": False,
+            }
 
     return {
         "language": display_lang,
@@ -240,43 +334,61 @@ Réponds UNIQUEMENT avec un JSON valide :
 def retrieve_step_rag_node(state: SessionState) -> dict[str, Any]:
     scenario_id = state.get("scenario_id")
     if not scenario_id:
-        return {}
+        return {"bilan_summary": build_bilan_summary(state)}
+
+    # Si déjà clôturé (ex. par une transition ou un suivi post-clôture), on conserve l'état final
+    if state.get("is_completed"):
+        return {"bilan_summary": build_bilan_summary(state)}
 
     lang = _normalize_display_lang(state.get("language", "fr"))
     step_order = state.get("current_step", 1)
-    client = QdrantClient(url=QDRANT_URL)
+    payload: dict[str, Any] | None = None
 
-    scroll_filter = Filter(
-        must=[
-            FieldCondition(key="scenario_id", match=MatchValue(value=scenario_id)),
-            FieldCondition(key="step_order", match=MatchValue(value=step_order)),
-        ]
-    )
-    records, _ = client.scroll(
-        collection_name=COLLECTION_NAME,
-        scroll_filter=scroll_filter,
-        limit=1,
-        with_payload=True,
-    )
+    try:
+        client = QdrantClient(url=QDRANT_URL)
+        scroll_filter = Filter(
+            must=[
+                FieldCondition(key="scenario_id", match=MatchValue(value=scenario_id)),
+                FieldCondition(key="step_order", match=MatchValue(value=step_order)),
+            ]
+        )
+        records, _ = client.scroll(
+            collection_name=COLLECTION_NAME,
+            scroll_filter=scroll_filter,
+            limit=1,
+            with_payload=True,
+        )
+        if records:
+            payload = records[0].payload or {}
+    except Exception:
+        logger.exception("Erreur Qdrant lors de la lecture de %s:%s — fallback JSON local", scenario_id, step_order)
+        payload = get_step_payload(scenario_id, step_order)
 
-    if not records:
+    if not payload:
         return {
             "is_completed": True,
+            "current_transitions": {},
             "instruction_short": UI_MESSAGES["protocol_done"][lang],
             "check_question": UI_MESSAGES["ask_responders"][lang],
+            "bilan_summary": build_bilan_summary(state),
         }
 
-    payload = records[0].payload or {}
     title_dict = payload.get("scenario_title", {})
     instr_dict = payload.get("instruction_short", {})
     check_dict = payload.get("check_question", {})
+    transitions = payload.get("transitions") or get_transitions(scenario_id, step_order)
+
+    scenario_title = title_dict.get(lang, title_dict.get("fr", ""))
+    next_state = {**state, "scenario_title": scenario_title}
 
     return {
-        "scenario_title": title_dict.get(lang, title_dict.get("fr", "")),
+        "scenario_title": scenario_title,
         "current_bilan_field": payload.get("bilan_field"),
+        "current_transitions": transitions,
         "instruction_short": instr_dict.get(lang, instr_dict.get("fr", "")),
         "check_question": check_dict.get(lang, check_dict.get("fr", "")),
         "is_completed": False,
+        "bilan_summary": build_bilan_summary(next_state),
     }
 
 

@@ -73,6 +73,7 @@ def ingest_protocols() -> int:
                             "instruction_short": instr_dict,
                             "check_question": check_dict,
                             "bilan_field": bilan_field,
+                            "transitions": step.get("transitions", {}),
                         },
                     )
                 )
