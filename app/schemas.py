@@ -73,3 +73,4 @@ class SessionState(TypedDict):
     is_completed: bool
     emergency: dict[str, Any]
     needs_reclassify: bool # pour indiquer si le scénario doit être reclassifié après un changement de scénario
+    fallback_used: bool

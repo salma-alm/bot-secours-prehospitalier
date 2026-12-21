@@ -19,11 +19,14 @@ services:
     container_name: secours_api
     env_file:
       - .env
+    environment:
+      - SQLITE_PATH=/code/db/secours.db
     expose:
       - "8000"
     volumes:
       - ./app:/code
       - ./data:/code/data:ro
+      - sqlite_data:/code/db
     depends_on:
       - qdrant
       - ollama
@@ -50,6 +53,7 @@ services:
 volumes:
   qdrant_data:
   ollama_data:
+  sqlite_data:
 
 networks:
   edge_net:

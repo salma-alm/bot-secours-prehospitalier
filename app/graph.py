@@ -9,6 +9,7 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import FieldCondition, Filter, MatchValue
 
 from bilan import build_bilan_summary, record_field_event, record_scenario_event
+from fallback import classify_reply_fallback, classify_scenario_fallback
 from protocols import get_step_payload, get_transitions
 from schemas import ReplyClassification, ScenarioClassification, SessionState
 
@@ -18,6 +19,15 @@ OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://ollama:11434")
 QDRANT_URL = os.getenv("QDRANT_URL", "http://qdrant:6333")
 LLM_MODEL = os.getenv("OLLAMA_LLM_MODEL") or os.getenv("LLM_MODEL", "qwen2.5:7b-instruct")
 COLLECTION_NAME = os.getenv("QDRANT_COLLECTION", "fiches_reflexes")
+
+_QDRANT_CLIENT: QdrantClient | None = None
+
+
+def get_qdrant_client() -> QdrantClient:
+    global _QDRANT_CLIENT
+    if _QDRANT_CLIENT is None:
+        _QDRANT_CLIENT = QdrantClient(url=QDRANT_URL)
+    return _QDRANT_CLIENT
 
 VALID_SCENARIOS = [
     "arret_cardiaque",
@@ -133,11 +143,16 @@ Message utilisateur : "{msg}"
 Réponds UNIQUEMENT avec un JSON valide :
 {{"scenario_id": "...", "detected_language": "...", "confidence": 0.0}}
 """
+    fallback_used = False
     try:
         parsed = ScenarioClassification.model_validate(_call_ollama_json(prompt))
     except Exception:
-        logger.exception("Erreur lors de la classification du scénario via Ollama (modèle=%s)", LLM_MODEL)
-        parsed = ScenarioClassification(scenario_id="inconnu", detected_language="fr", confidence=0.0)
+        logger.exception(
+            "Erreur lors de la classification du scénario via Ollama (modèle=%s) — fallback mots-clés",
+            LLM_MODEL,
+        )
+        parsed = classify_scenario_fallback(msg)
+        fallback_used = True
 
     display_lang = _normalize_display_lang(parsed.detected_language)
 
@@ -153,6 +168,7 @@ Réponds UNIQUEMENT avec un JSON valide :
             "guardrail_notice": None,
             "is_completed": False,
             "needs_reclassify": False,
+            "fallback_used": fallback_used,
         }
 
     # Conserve les données déjà collectées (ex. previous_scenarios, gps, etc.)
@@ -169,6 +185,7 @@ Réponds UNIQUEMENT avec un JSON valide :
         "guardrail_notice": None,
         "is_completed": False,
         "needs_reclassify": False,
+        "fallback_used": fallback_used,
     }
 
 
@@ -199,11 +216,16 @@ Réponse utilisateur : "{msg}"
 Réponds UNIQUEMENT avec un JSON valide :
 {{"reply_kind": "...", "detected_language": "...", "extracted_value": "..."}}
 """
+    fallback_used = False
     try:
         parsed = ReplyClassification.model_validate(_call_ollama_json(prompt))
     except Exception:
-        logger.exception("Erreur lors de la classification de réponse via Ollama (modèle=%s)", LLM_MODEL)
-        parsed = ReplyClassification(reply_kind="autre", detected_language=state.get("language", "fr"), extracted_value=msg)
+        logger.exception(
+            "Erreur lors de la classification de réponse via Ollama (modèle=%s) — fallback mots-clés",
+            LLM_MODEL,
+        )
+        parsed = classify_reply_fallback(msg)
+        fallback_used = True
 
     display_lang = _normalize_display_lang(parsed.detected_language)
 
@@ -226,10 +248,12 @@ Réponds UNIQUEMENT avec un JSON valide :
             "scenario_title": None,
             "current_step": 1,
             "current_bilan_field": None,
+            "current_transitions": {},
             "bilan": bilan,               # mémoire conservée
             "guardrail_notice": None,
             "is_completed": False,
             "needs_reclassify": True,
+            "fallback_used": fallback_used,
         }
 
     # Si l'utilisateur pose une question comme "3lash w9a3 lo ca", on ne saute PAS l'étape !
@@ -240,6 +264,7 @@ Réponds UNIQUEMENT avec un JSON valide :
             "bilan": bilan,
             "guardrail_notice": UI_MESSAGES["no_diagnosis_notice"][display_lang],
             "needs_reclassify": False,
+            "fallback_used": fallback_used,
         }
 
     if parsed.reply_kind == "repeter":
@@ -249,6 +274,7 @@ Réponds UNIQUEMENT avec un JSON valide :
             "bilan": bilan,
             "guardrail_notice": None,
             "needs_reclassify": False,
+            "fallback_used": fallback_used,
         }
 
     # Si le protocole est déjà terminé, on enregistre le suivi sans incrémenter l'étape à l'infini
@@ -265,6 +291,7 @@ Réponds UNIQUEMENT avec un JSON valide :
             "guardrail_notice": None,
             "is_completed": True,
             "needs_reclassify": False,
+            "fallback_used": fallback_used,
         }
 
     # Enregistre la réponse dans le vrai champ médical du bilan + horodatage
@@ -293,6 +320,7 @@ Réponds UNIQUEMENT avec un JSON valide :
                 "guardrail_notice": None,
                 "is_completed": True,
                 "needs_reclassify": False,
+                "fallback_used": fallback_used,
             }
         target_scenario = rule.get("switch_scenario")
         if target_scenario:
@@ -318,6 +346,7 @@ Réponds UNIQUEMENT avec un JSON valide :
                 "guardrail_notice": UI_MESSAGES[notice_key][display_lang] if notice_key in UI_MESSAGES else None,
                 "is_completed": False,
                 "needs_reclassify": False,
+                "fallback_used": fallback_used,
             }
 
     return {
@@ -326,6 +355,7 @@ Réponds UNIQUEMENT avec un JSON valide :
         "bilan": bilan,
         "guardrail_notice": None,
         "needs_reclassify": False,
+        "fallback_used": fallback_used,
     }
 
 
@@ -345,7 +375,7 @@ def retrieve_step_rag_node(state: SessionState) -> dict[str, Any]:
     payload: dict[str, Any] | None = None
 
     try:
-        client = QdrantClient(url=QDRANT_URL)
+        client = get_qdrant_client()
         scroll_filter = Filter(
             must=[
                 FieldCondition(key="scenario_id", match=MatchValue(value=scenario_id)),
